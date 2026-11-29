@@ -29,3 +29,5 @@ models/*_classes.json
 # reports/day9_demand_forecast.svg
 # reports/day10_attention.svg
 reports/day17_voice_reply.wav
+
+.env
