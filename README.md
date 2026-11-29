@@ -21,18 +21,10 @@ machine-learning feature to the same project.
   Transformers model for review sentiment and review-derived ticket routing.
 - **Phase 7 — Day 13: Classical text baseline.** Use NLTK and TF-IDF Logistic
   Regression as a reference for the Day 12 BERT sentiment model.
-- **Phase 8 — Day 14: LLM review summaries and support chatbot.** Summarize
-  review themes with a Transformers summarization pipeline and answer support
-  questions through a history-aware, product-grounded LLM assistant.
-- **Phase 9 — Day 15: Diffusion marketing imagery.** Generate campaign images
-  from product metadata with a reusable Stable Diffusion pipeline, negative
-  prompts, guidance control, and fixed seeds.
-- **Phase 10 — Day 16: Product image variations and promo clip.** Create
-  catalog-grounded img2img variations, benchmark strength/guidance settings,
-  and crossfade selected frames into a short campaign video.
-- **Phase 11 — Day 17: Voice support and multimodal search.** Speak support
-  replies with Hugging Face TTS and search the catalog by text or image with
-  CLIP's shared embedding space.
+- **Phase 8 ? Day 14: Gemini review summaries and support.** Summarize reviews and answer example customer questions.
+- **Phase 9 ? Day 15: Marketing imagery.** Create a product image with Stable Diffusion.
+- **Phase 10 ? Day 16: Image variations and video.** Create two variations of a product photo and a short video.
+- **Phase 11 ? Day 17: Gemini product search and voice.** Search a small sample of product photos and create a spoken reply.
 
 ### Results at a glance
 
@@ -58,10 +50,10 @@ accuracy does not apply.
 | 11 | Vision augmentation — VAE | Generates candidates for a rare category; only visually approved samples enter training. | Candidates were too blurry; none approved, so no classifier lift is claimed |
 | 12 | Text intelligence — BERT-family model | Fine-tunes a pretrained model for review sentiment and ticket routing. | **91.67% accuracy** (separate split from baseline) |
 | 13 | Review analytics — TF-IDF + Logistic Regression | Classifies review sentiment and surfaces terms associated with each class. | **87.33% accuracy** |
-| 14 | LLM assistant — Review summaries + grounded support chatbot | Condenses review themes and answers customer questions from supplied product and policy information. | No benchmark saved |
-| 15 | Creative studio — Stable Diffusion marketing imagery | Creates repeatable product campaign images from category, style, setting, and brand direction. | **Not run:** PyTorch/Diffusers unavailable in this environment; accuracy is not applicable. Runtime/dimensions are recorded when run. |
-| 16 | Creative variations — img2img + promo clip | Sweeps fidelity/creativity settings and assembles selected outputs into a short video. | **Not run:** PyTorch/Diffusers unavailable in this environment; accuracy is not applicable. Runtime/pixel diagnostics are recorded when run. |
-| 17 | Voice + multimodal search — TTS and CLIP | Speaks support replies and retrieves product photos from text or query images. | **Not run:** PyTorch/Transformers unavailable in this environment; retrieval needs relevance labels for an accuracy benchmark. Index build time is recorded when run. |
+| 14 | Gemini reviews and support | Summarizes 80 reviews and answers sample questions. | No benchmark saved |
+| 15 | Marketing imagery | Generates a product image with Stable Diffusion. | No accuracy score |
+| 16 | Product variations and video | Generates two variations and a short video. | No accuracy score |
+| 17 | Gemini search and voice | Compares 10 product images and creates a spoken reply. | No benchmark saved |
 
 Day 2's Random Forest had higher accuracy (**78.14%**) than the selected SVM,
 but the SVM was selected because its cross-validation recall was higher. For
@@ -142,14 +134,18 @@ model and tokenizer the first time it runs. The support-ticket categories are
 weak labels generated from review keywords for a routing demonstration; they
 are not a substitute for labeled support-ticket data.
 
-### Day 14 review summaries and support knowledge
+### Gemini setup for Days 14 and 17
 
-Day 14 can use the same review CSV. To create summaries for individual
-products, include a `product_id`, `asin`, `product`, or `product_name` column;
-Amazon Polarity does not identify products, so those rows are summarized as
-one group. Put support knowledge such as product descriptions, delivery
-details, and return policies in a UTF-8 text file (for example,
-`data\product_policy.txt`).
+Create a `.env` file in the project root (or copy `.env.example`) and add:
+
+```env
+GEMINI_API_KEY=your_api_key
+GEMINI_MODEL=gemini-2.5-flash
+# Optional, for Day 17 speech:
+GEMINI_TTS_MODEL=gemini-2.5-flash-preview-tts
+```
+
+Keep the key private; `.env` is ignored by Git. Gemini requests require internet access and may incur charges. Your account must have access to the selected models. Day 14 reads the first 80 reviews from `data/amazon-reviews/train.csv` in the headerless Amazon Polarity format (`label,title,content`). Add `data/product_policy.txt` to provide store information, or the script uses example information.
 
 ## Phase 1 — Days 1–4: Build customer-churn models
 
@@ -545,205 +541,45 @@ python src\day13_review_sentiment.py --data path\to\reviews.csv --max-per-class 
 
 **Notebook:** `notebooks\RetailMind_Day_13_Review_Sentiment.ipynb`.
 
-## Phase 8 — Day 14: Add LLM review summaries and support chat
+## Day 14 ? Gemini review summaries and support
 
-### Day 14 — Review theme summaries and grounded support assistant
-
-**In brief:** Summarize grouped product reviews with a Hugging Face
-Transformers summarization pipeline and answer customer questions through an
-OpenAI-compatible LLM API.
-
-**What it does:** Reads review text from a CSV, groups it by product when a
-product identifier is available, and writes theme summaries to JSON. Amazon
-Polarity has no product identifiers, so its reviews form one group unless a
-product-aware CSV is provided. The support assistant keeps recent
-conversation history, uses a short brand voice prompt, and grounds answers in
-the product and policy text supplied by the user. It tells customers when the
-provided information does not answer their question. API keys are read from
-environment variables and are never stored in the repository.
-
-Summarize reviews:
+Day 14 summarizes the first 80 Amazon reviews and asks two sample support questions using the store information. It saves the summary in `reports/day14_review_summaries.json`.
 
 ```powershell
-python -m src.day14_llm_assistant summarize --data data\amazon-reviews\train.csv
+python src/day14_llm_assistant.py
 ```
 
-Start the chatbot (first create a UTF-8 text file containing the product and
-policy details the assistant is allowed to use):
+Set your Gemini key in `.env` first. You can also run all cells in `notebooks/RetailMind_Day_14_LLM_Assistant.ipynb`.
+
+## Day 15 ? Marketing image
+
+Day 15 uses Stable Diffusion to create a tote-bag marketing image from a prompt. Change the prompt in `src/day15_marketing_imagery.py` to describe another image.
 
 ```powershell
-$env:OPENAI_API_KEY = "your-api-key"
-python -m src.day14_llm_assistant chat --knowledge data\product_policy.txt
+python src/day15_marketing_imagery.py
 ```
 
-The default chat model is `gpt-4o-mini`; set `OPENAI_MODEL` or pass `--model`
-to select another model. OpenAI-compatible endpoints can be configured with
-`OPENAI_BASE_URL` or `--base-url`. The default summarizer is
-`sshleifer/distilbart-cnn-12-6`; the first run downloads its model from the
-Hugging Face Hub. Use `--output` to choose a different summary JSON path.
+The image is saved as `reports/day15_marketing/tote.png`. The first run downloads the model; generation can be slow on a CPU. The notebook is `notebooks/RetailMind_Day_15_Marketing_Imagery.ipynb`.
 
-**Outputs:** `reports\day14_review_summaries.json`. The reusable
-`RetailSupportAssistant` and `OpenAIChatClient` are available from
-`src.day14_llm_assistant` for integration into the RetailMind application.
-No numeric quality score is claimed; review summarization and API responses
-require human review before customer-facing use.
+## Day 16 ? Image variations and video
 
-**Notebook:** `notebooks\RetailMind_Day_14_LLM_Assistant.ipynb`. Chat API
-requests are opt-in in the notebook.
-
-## Phase 9 — Day 15: Generate marketing imagery with diffusion
-
-### Day 15 — Stable Diffusion creative module
-
-**In brief:** Generate on-brand product campaign imagery from structured
-catalog metadata using the Hugging Face Diffusers library.
-
-**What it does:** Builds a consistent prompt from product name, category,
-style, setting, and optional brand direction. It offers catalog, lifestyle,
-and seasonal prompt templates, a negative prompt to reduce unwanted content,
-guidance-scale and inference-step controls, and a fixed seed for reproducible
-approved assets. The generated PNG and its prompt/settings JSON are saved
-together under `reports\day15_marketing\` by default.
-
-Install the project's requirements, then generate an image:
+Day 16 reads `data/fashion-product-images-small/images/15970.jpg`, creates two variations with Stable Diffusion, and combines them into a short video. Change the image path or prompt in the script to use a different product.
 
 ```powershell
-python -m pip install -r requirements.txt
-python -m src.day15_marketing_imagery `
-  --product-name "Everyday Tote" `
-  --category "canvas tote bag" `
-  --style "minimal, cheerful, warm colors" `
-  --setting "sunlit city market" `
-  --brand-voice "useful, optimistic, approachable" `
-  --template lifestyle `
-  --seed 42
+python src/day16_image_variations_video.py
 ```
 
-The default model is `runwayml/stable-diffusion-v1-5`; its weights download
-from Hugging Face on the first run. CUDA is used when available, otherwise
-generation runs on CPU and may take substantially longer. Change the model
-with `--model`, choose a different repeatable seed with `--seed`, and set
-`--output` to select an image path. Review generated assets for product
-accuracy, brand fit, and licensing before campaign use.
+The images and `promo_clip.mp4` are saved in `reports/day16_variations/`. The first run downloads the model and may take a long time on a CPU. The notebook is `notebooks/RetailMind_Day_16_Image_Variations_Video.ipynb`.
 
-**Outputs:** `reports\day15_marketing\<product>_<timestamp>_seed<seed>.png`
-and a matching JSON settings file. The reusable `build_marketing_prompt()`
-and `generate_marketing_image()` functions are available from
-`src.day15_marketing_imagery`.
+## Day 17 ? Gemini product search and voice
 
-**Notebook:** `notebooks\RetailMind_Day_15_Marketing_Imagery.ipynb`. Image
-generation and the guidance-scale runtime benchmark are opt-in in the
-notebook.
-
-Stable Diffusion image generation is a generative task, so classification
-accuracy is not a suitable metric. Each generated asset's metadata records
-actual inference time and image dimensions. To compare runtime at guidance
-scales 5.0, 7.5, and 10.0 in one model session, add this option to the command:
+Day 17 sends a sample of 10 catalog photos to Gemini, asks it to find products matching a text description, and compares products with the first photo. A separate Gemini text-to-speech model creates a sample spoken reply in `reports/day17_voice_reply.wav`. This is a small demonstration, not a search of the full catalog.
 
 ```powershell
---benchmark-guidance-scales 5,7.5,10
+python src/day17_voice_multimodal_search.py
 ```
 
-The resulting `reports\day15_marketing\day15_generation_benchmark.csv`
-contains device-specific measurements; no measured runtime is claimed until
-this sweep has run on a target device.
-
-## Phase 10 — Day 16: Create product variations and a promo video
-
-### Day 16 — Img2img campaign assets
-
-**In brief:** Turn a catalog product image into controlled marketing
-variations with img2img, then assemble a short MP4 promo clip.
-
-**What it does:** Loads a pretrained Diffusers image-to-image pipeline,
-retains the catalog image as an initialization reference, and sweeps a
-configurable list of `strength` and `guidance_scale` values. Each run gets a
-reproducible seed and saves its generated image. A CSV records generation
-time plus simple pixel MAE/PSNR comparisons against the source. These pixel
-metrics describe low-level similarity only; they do not measure semantic
-product fidelity or visual quality. The outputs can be reviewed and
-crossfaded into a short promo clip.
-
-```powershell
-python -m src.day16_image_variations_video `
-  --image data\fashion-product-images-small\images\15970.jpg `
-  --product-name "Everyday Tote" `
-  --category "canvas tote bag" `
-  --style "minimal, cheerful, warm colors" `
-  --setting "sunlit city market" `
-  --strengths 0.25,0.45,0.65 `
-  --guidance-scales 6.5,7.5 `
-  --seed 42
-```
-
-The input image must exist in the catalog folder; replace the example filename
-with one present in your dataset. The default checkpoint is
-`runwayml/stable-diffusion-v1-5`. Change `--output-dir`, `--model`, `--steps`,
-or pass `--no-video` to generate only variations and metrics. CUDA is used
-when available; CPU runs can take much longer. The first model use downloads
-weights from Hugging Face.
-
-**Outputs:** `reports\day16_variations\variation_*.png`,
-`day16_variation_benchmark.csv`, `day16_campaign_metadata.json`, and
-`promo_clip.mp4`.
-
-**Notebook:** `notebooks\RetailMind_Day_16_Image_Variations_Video.ipynb`.
-Generation is opt-in; the notebook displays the strength/guidance benchmark
-after a run.
-
-## Phase 11 — Day 17: Add voice replies and multimodal product search
-
-### Day 17 — TTS voice and CLIP search
-
-**In brief:** Add spoken customer-support replies and search the fashion
-catalog by natural-language description or a query image.
-
-**What it does:** Encodes each catalog photo and its product metadata with
-`openai/clip-vit-base-patch32` into a shared vector space. Text and image
-search rank candidate products by cosine similarity across image and metadata
-embeddings. `facebook/mms-tts-eng` converts support replies to WAV audio. The
-`VoiceSupportAssistant` wrapper can speak answers from the Day 14 support
-assistant. CLIP similarity is a ranking score, not a calibrated probability;
-retrieval accuracy needs labeled relevance judgments. The index report records
-the model, device, indexed item count, embedding dimensions, and build time.
-
-Build a small index first (remove `--limit` to index the full catalog):
-
-```powershell
-python -m src.day17_voice_multimodal_search build-index --limit 500
-```
-
-Search by description or image:
-
-```powershell
-python -m src.day17_voice_multimodal_search search-text --query "navy blue casual shirt for men"
-python -m src.day17_voice_multimodal_search search-image --image data\fashion-product-images-small\images\10000.jpg
-```
-
-Speak a supplied response without an external LLM API:
-
-```powershell
-python -m src.day17_voice_multimodal_search speak --text "Your order is on its way."
-```
-
-To speak a live Day 14 support response, configure `OPENAI_API_KEY` and add
-your product/policy knowledge file:
-
-```powershell
-$env:OPENAI_API_KEY = "your-api-key"
-python -m src.day17_voice_multimodal_search speak-reply `
-  --question "What is the tote made from?" `
-  --knowledge data\product_policy.txt
-```
-
-The CLIP cache is saved under `models\day17_clip_catalog\` and ignored by
-Git. The default voice WAV is `reports\day17_voice_reply.wav`; the first run
-downloads both Hugging Face checkpoints. CUDA is used when available; a full
-44k-photo index or TTS generation can be slow on CPU. Day 17 was not benchmarked
-in this environment because PyTorch and Transformers are unavailable.
-
-**Notebook:** `notebooks\RetailMind_Day_17_Voice_Multimodal_Search.ipynb`.
-Index creation, search, and speech generation are opt-in.
+Set your Gemini key in `.env` first. You can change the query and spoken text in the script. The notebook is `notebooks/RetailMind_Day_17_Voice_Multimodal_Search.ipynb`. These requests send product photos to Gemini and may incur API charges.
 
 ## Run the full customer-churn workflow
 
