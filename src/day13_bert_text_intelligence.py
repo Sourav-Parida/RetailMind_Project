@@ -1,7 +1,7 @@
 """Fine-tune a BERT-family model for review sentiment and ticket routing.
 
 Run from the repository root:
-    python src/day12_bert_text_intelligence.py
+    python src/day13_bert_text_intelligence.py
 """
 
 import argparse
@@ -33,11 +33,11 @@ DATA_PATHS = (
     ROOT / "data" / "amazon_polarity" / "train.csv",
     ROOT / "data" / "Reviews.csv",
 )
-BASELINE_METRICS_PATH = ROOT / "reports" / "day13_review_metrics.csv"
-SENTIMENT_MODEL_DIR = ROOT / "models" / "day12_bert_sentiment"
-ROUTER_MODEL_DIR = ROOT / "models" / "day12_bert_ticket_router"
-METRICS_PATH = ROOT / "reports" / "day12_bert_metrics.csv"
-COMPARISON_PATH = ROOT / "reports" / "day12_bert_comparison.csv"
+BASELINE_METRICS_PATH = ROOT / "reports" / "day12_review_metrics.csv"
+SENTIMENT_MODEL_DIR = ROOT / "models" / "day13_bert_sentiment"
+ROUTER_MODEL_DIR = ROOT / "models" / "day13_bert_ticket_router"
+METRICS_PATH = ROOT / "reports" / "day13_bert_metrics.csv"
+COMPARISON_PATH = ROOT / "reports" / "day13_bert_comparison.csv"
 MODEL_NAME = "distilbert-base-uncased"
 MAX_PER_CLASS = 3000
 TICKET_MAX_PER_CLASS = 128
@@ -390,7 +390,7 @@ def _read_classical_baseline():
     if not BASELINE_METRICS_PATH.is_file():
         raise FileNotFoundError(
             "Run the existing classical baseline first: "
-            "python src/day13_review_sentiment.py. "
+            "python src/day12_review_sentiment.py. "
             f"Expected its metrics at {BASELINE_METRICS_PATH}."
         )
     with BASELINE_METRICS_PATH.open("r", encoding="utf-8", newline="") as file:
@@ -475,7 +475,7 @@ def train_text_intelligence(
         sentiment_test_count,
     )
     _write_metrics(
-        ROOT / "reports" / "day12_ticket_routing_metrics.csv",
+        ROOT / "reports" / "day13_ticket_routing_metrics.csv",
         "ticket_routing_weak_labels",
         ticket_metrics,
         ticket_train_count,
@@ -492,18 +492,18 @@ def train_text_intelligence(
         )
         writer.writeheader()
         writer.writerow({
-            "model": "Day 13 TF-IDF Logistic Regression baseline",
+            "model": "Day 12 TF-IDF Logistic Regression baseline",
             "accuracy": baseline_accuracy,
             "macro_f1": "",
             "test_examples": "",
-            "comparison_note": "Day 13 saved holdout; separate from Day 12 split",
+            "comparison_note": "Day 12 saved holdout; separate from Day 13 split",
         })
         writer.writerow({
             "model": f"{model_name} fine-tuned sentiment",
             "accuracy": sentiment_metrics["accuracy"],
             "macro_f1": sentiment_metrics["macro_f1"],
             "test_examples": sentiment_test_count,
-            "comparison_note": "Day 12 held-out split; not the same review rows",
+            "comparison_note": "Day 13 held-out split; not the same review rows",
         })
 
     print(
@@ -530,7 +530,7 @@ def train_text_intelligence(
 def _predict(texts, model_dir, single_text):
     if not model_dir.is_dir():
         raise FileNotFoundError(
-            f"Train the Day 12 model first: {model_dir}"
+            f"Train the Day 13 model first: {model_dir}"
         )
     texts = [texts] if single_text else list(texts)
     if not texts:

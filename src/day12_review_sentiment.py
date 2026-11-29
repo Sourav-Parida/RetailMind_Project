@@ -1,7 +1,7 @@
 """Train a TF-IDF and Logistic Regression baseline for Amazon reviews.
 
 Place a review CSV in data/amazon-reviews/train.csv, then run:
-    python src/day13_review_sentiment.py
+    python src/day12_review_sentiment.py
 """
 
 import argparse
@@ -24,9 +24,9 @@ DATA_PATHS = (
     ROOT / "data" / "amazon_polarity" / "train.csv",
     ROOT / "data" / "Reviews.csv",
 )
-MODEL_PATH = ROOT / "models" / "day13_review_sentiment.joblib"
-METRICS_PATH = ROOT / "reports" / "day13_review_metrics.csv"
-TERMS_PATH = ROOT / "reports" / "day13_informative_terms.csv"
+MODEL_PATH = ROOT / "models" / "day12_review_sentiment.joblib"
+METRICS_PATH = ROOT / "reports" / "day12_review_metrics.csv"
+TERMS_PATH = ROOT / "reports" / "day12_informative_terms.csv"
 LABELS = ("negative", "positive")
 MAX_PER_CLASS = 3000
 SEED = 42
@@ -237,8 +237,8 @@ def train_model(dataset_path=None, max_per_class=MAX_PER_CLASS,
         },
         model_path,
     )
-    metrics_path = report_dir / "day13_review_metrics.csv"
-    terms_path = report_dir / "day13_informative_terms.csv"
+    metrics_path = report_dir / "day12_review_metrics.csv"
+    terms_path = report_dir / "day12_informative_terms.csv"
     with metrics_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=[
             "dataset", "train_reviews", "test_reviews", "accuracy",
@@ -290,7 +290,7 @@ def predict_reviews(reviews, model_path=MODEL_PATH):
     """Predict sentiment and confidence for one review or a list of reviews."""
     model_path = Path(model_path)
     if not model_path.is_file():
-        raise FileNotFoundError(f"Train the Day 13 model first: {model_path}")
+        raise FileNotFoundError(f"Train the Day 12 model first: {model_path}")
     artifact = joblib.load(model_path)
     stop_words = set(artifact["stop_words"])
     single_review = isinstance(reviews, str)

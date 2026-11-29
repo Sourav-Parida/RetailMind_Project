@@ -3,67 +3,50 @@
 RetailMind is a learning project built in small steps. Each day adds a new
 machine-learning feature to the same project.
 
-## Project map: what each group of days does
+## Project phases
 
-- **Phase 1 — Days 1–4: Customer churn.** Use customer account details to
-  estimate who may leave. Start with a simple model, compare alternatives,
-  tune them, then add useful customer features.
-- **Phase 2 — Day 5: Neural network for churn.** Try a Keras neural network
-  and compare it with the Day 4 model.
-- **Phase 3 — Days 6–8: Product photos.** Classify catalog photos with a
-  CNN, improve classification with ResNet50, then explain predictions with
-  Grad-CAM.
-- **Phase 4 — Days 9–10: Demand forecasting.** Forecast next-day sales with
-  an LSTM, then use attention for multi-day planning.
-- **Phase 5 — Day 11: Vision augmentation.** Generate candidate images for
-  the underrepresented Free Items category and evaluate approved images.
-- **Phase 6 — Day 12: Text intelligence.** Fine-tune a pretrained
-  Transformers model for review sentiment and review-derived ticket routing.
-- **Phase 7 — Day 13: Classical text baseline.** Use NLTK and TF-IDF Logistic
-  Regression as a reference for the Day 12 BERT sentiment model.
-- **Phase 8 ? Day 14: Gemini review summaries and support.** Summarize reviews and answer example customer questions.
-- **Phase 9 ? Day 15: Marketing imagery.** Create a product image with Stable Diffusion.
-- **Phase 10 ? Day 16: Image variations and video.** Create two variations of a product photo and a short video.
-- **Phase 11 ? Day 17: Gemini product search and voice.** Search a small sample of product photos and create a spoken reply.
+- **Phase 1 - Customer churn (Days 1-5):** Build, compare, and improve models that predict whether a customer may leave, ending with a neural network.  
+  D1: Logistic Regression | D2: Decision Tree, Random Forest, SVM | D3: model tuning of d2 | D4: feature engineering and Random Forest | D5: Keras ANN
+- **Phase 2 - Product vision (Days 6-8 and 11):** Classify product images, explain predictions, and explore synthetic images for an underrepresented category.  
+  D6: CNN | D7: ResNet50 | D8: Grad-CAM | D11: VAE
+- **Phase 3 - Demand forecasting (Days 9-10):** Predict next-day and seven-day sales from historical demand.  
+  D9: LSTM | D10: Seq2Seq LSTM with attention
+- **Phase 4 - Text intelligence (Days 12-13):** Analyze review sentiment and explore support-ticket routing using BERT and a TF-IDF baseline.  
+  D12: NLTK, TF-IDF and Logistic Regression | D13: DistilBERT
+- **Phase 5 - Generative AI (Days 14-17):** Use Gemini for customer support and product search, and generate marketing images and product variations using Stable Diffusion.  
+  D14: Gemini | D15: Stable Diffusion | D16: Stable Diffusion and video | D17: Gemini multimodal search and text-to-speech
+- **Phase 6 - Retrieval-augmented support (Days 18-19):** Build a searchable product and policy knowledge base and use retrieved passages to answer questions.  
+  D18: Sentence Transformers and ChromaDB | D19: retrieval and Gemini
+
+The day-by-day sections below describe the methods, setup, commands, outputs,
+and available results. Day 11 appears with the other product-vision work.
 
 ### Results at a glance
 
-These are test results saved in the project's `reports\` files where a
-benchmark has been run. Accuracy is the percentage of held-out test examples
-classified correctly. Demand forecasting uses error measures instead of
-classification accuracy. Image generation is a creative task, so classification
-accuracy does not apply.
+Accuracy, precision, recall and F1 below are test scores unless marked as
+cross-validation (CV). For churn, recall measures how many customers who
+actually left the model identified. MAE and RMSE measure forecast error, so
+lower values are better.
 
-| Day | Topic / task | One-line explanation | Accuracy / result |
-|---:|---|---|---:|
-| 1 | Churn baseline — Logistic Regression | Uses customer account details for a first estimate of who may leave. | **73.81% accuracy** |
-| 2 | Compare churn models — RBF SVM selected | Tests three models and selects the SVM based on cross-validation recall. | **74.38% accuracy** |
-| 3 | Tune churn models — RBF SVM | Tunes model settings to find more customers who may leave. | **72.39% accuracy** |
-| 4 | Feature engineering — Random Forest | Adds useful customer details and selects the strongest churn features. | **77.36% accuracy** |
-| 5 | Churn neural network — Keras ANN | Compares a neural network with the Day 4 churn model. | **79.42% accuracy** |
-| 6 | Clothing image classification — Fashion-MNIST CNN | Classifies images into Fashion-MNIST's ten clothing labels. | **91.42% accuracy** |
-| 6 | Catalog classification — CNN | Predicts one of six broad product categories from catalog photos. | **66.88% accuracy** |
-| 7 | Catalog classification — ResNet50 | Fine-tunes a pretrained image model and compares it with Day 6. | **92.93% accuracy** |
-| 8 | Explainable vision — Grad-CAM | Highlights image regions that influenced the Day 7 category prediction. | No new accuracy score |
-| 9 | Demand forecasting — LSTM | Uses 28 days of sales to forecast next-day store-item demand. | **MAE 6.70 / RMSE 8.83 sales** |
-| 10 | Multi-horizon demand — Seq2Seq + attention | Forecasts 7 days and compares its first-day prediction with Day 9. | **7-day MAE 8.72 / RMSE 11.57 sales** |
-| 11 | Vision augmentation — VAE | Generates candidates for a rare category; only visually approved samples enter training. | Candidates were too blurry; none approved, so no classifier lift is claimed |
-| 12 | Text intelligence — BERT-family model | Fine-tunes a pretrained model for review sentiment and ticket routing. | **91.67% accuracy** (separate split from baseline) |
-| 13 | Review analytics — TF-IDF + Logistic Regression | Classifies review sentiment and surfaces terms associated with each class. | **87.33% accuracy** |
-| 14 | Gemini reviews and support | Summarizes 80 reviews and answers sample questions. | No benchmark saved |
-| 15 | Marketing imagery | Generates a product image with Stable Diffusion. | No accuracy score |
-| 16 | Product variations and video | Generates two variations and a short video. | No accuracy score |
-| 17 | Gemini search and voice | Compares 10 product images and creates a spoken reply. | No benchmark saved |
-
-Day 2's Random Forest had higher accuracy (**78.14%**) than the selected SVM,
-but the SVM was selected because its cross-validation recall was higher. For
-churn, recall is important because it measures how many customers who actually
-left were found. Day 5's higher accuracy came with lower churn recall than
-Day 4 (**55.88%** compared with **62.30%**).
-
-Day 7's **92.93%** and Day 6 catalog's **66.88%** are from the saved
-Day 6/Day 7 comparison report. Day 8 reuses the Day 7 model and creates
-visual explanations; it is not a new model or accuracy test.
+- **Day 1 - Churn baseline:** Prepared Telco customer data and trained Logistic Regression to establish a starting point. Accuracy 73.81%, precision 50.43%, recall 78.34%, F1 61.36%, ROC-AUC 0.841.
+- **Day 2 - Model comparison:** Compared Decision Tree, Random Forest and RBF SVM; SVM was selected for its highest CV recall, even though Random Forest had the highest test accuracy. Test accuracy / precision / recall / F1 / ROC-AUC: SVM 74.38% / 51.15% / 77.27% / 61.55% / 0.821; Decision Tree 72.82% / 48.78% / 48.13% / 48.45% / 0.650; Random Forest 78.14% / 61.62% / 46.79% / 53.19% / 0.821. CV recall: SVM 77.93%, Decision Tree 48.76%, Random Forest 46.09%.
+- **Day 3 - Model tuning:** Used grid search to tune all three Day 2 models and selected the tuned RBF SVM as the best by CV recall. Best CV recall: SVM 81.74%, Decision Tree 77.93%, Random Forest 72.78%. The selected SVM used C=0.5 and gamma=auto; its test accuracy was 72.39%, precision 48.78%, recall 80.48%, F1 60.75%, and ROC-AUC 0.833. Test scores for the other tuned models were not saved.
+- **Day 4 - Feature engineering:** Created additional customer features, selected the top 30 transformed features, and trained a new Random Forest. Its accuracy improved over the Day 3 SVM, while recall fell. Random Forest test accuracy 77.36%, precision 56.69%, recall 62.30%, F1 59.36%, ROC-AUC 0.826; CV recall 62.54%.
+- **Day 5 - Churn neural network:** Trained a Keras ANN and compared it with the Day 4 Random Forest on the same test data. The ANN had higher accuracy but lower churn recall. ANN accuracy 79.42%, precision 62.57%, recall 55.88%, F1 59.04%, ROC-AUC 0.841; Random Forest accuracy 77.36%, precision 56.69%, recall 62.30%, F1 59.36%, ROC-AUC 0.826.
+- **Day 6 - Image classification:** Trained one CNN on ten Fashion-MNIST clothing labels and another on six product catalog categories. These use different datasets. Fashion-MNIST accuracy 91.42%, loss 0.2383; catalog accuracy 66.88%, loss 1.0676.
+- **Day 7 - Transfer learning:** Fine-tuned pretrained ResNet50 for the catalog and compared it with the Day 6 CNN on the same held-out photos. ResNet50 accuracy 92.93%, loss 0.1992; Day 6 CNN accuracy 66.88%, loss 1.0676.
+- **Day 8 - Explainable vision:** Reused the Day 7 model and generated Grad-CAM heatmaps showing image regions that influenced predictions. No new classifier or accuracy score.
+- **Day 9 - Demand forecasting:** Trained an LSTM on the previous 28 days of sales to predict next-day demand, evaluated across 500 store-item series. Test MAE 6.70 and RMSE 8.83 sales.
+- **Day 10 - Multi-day forecasting:** Used a Seq2Seq LSTM with attention to forecast seven days and compared its first day against Day 9 on the same windows. Seven-day MAE 8.72 and RMSE 11.57 sales; one-day MAE 9.11 for Day 10 versus 6.62 for Day 9.
+- **Day 11 - Image augmentation:** Trained a VAE on a subset of the rare Free Items category and generated candidates for classifier augmentation. The images were blurry, none were approved, and the classifier comparison was not run; no improvement was measured.
+- **Day 12 - Review sentiment baseline:** Used NLTK, TF-IDF and Logistic Regression to classify positive and negative reviews and identify informative terms. The current saved script report records 87.50% accuracy; the Day 13 comparison report records 87.33% for its earlier baseline, on a separate split from Day 13.
+- **Day 13 - Text intelligence:** Fine-tuned DistilBERT for review sentiment and a separate ticket router trained on keyword-derived weak labels. Sentiment accuracy 91.67%, macro F1 91.67%; ticket-router accuracy 33.65%, macro F1 29.84%. The router is not ready for real support tickets.
+- **Day 14 - Gemini assistant:** Summarized 80 Amazon reviews and answered sample customer questions using store information. No benchmark saved.
+- **Day 15 - Marketing imagery:** Used Stable Diffusion to generate a tote-bag marketing image from a prompt. No accuracy score.
+- **Day 16 - Product variations and video:** Used Stable Diffusion to generate two variations of a product photo and combined them into a short video. No accuracy score.
+- **Day 17 - Product search and voice:** Sent a sample of 10 product photos to Gemini for text-based matching and image comparison, then generated a spoken reply with text-to-speech. No benchmark saved.
+- **Day 18 - RAG knowledge base:** Split up to 200 catalog descriptions and a store policy into passages, embedded them with Sentence Transformers, and stored them in ChromaDB for semantic search. An example policy is used when no store policy is supplied; no benchmark saved.
+- **Day 19 - RAG assistant:** Retrieved up to three Day 18 passages for each question and asked Gemini to answer with citations or say it does not know. Answers and citations should be checked against the displayed passages; no benchmark saved.
 
 ## Set up the project
 
@@ -129,12 +112,12 @@ also accepts named Kaggle columns such as `Score,Summary,Text`. Save it as
 trains on a balanced sample of up to 3,000 reviews per sentiment to keep
 training manageable.
 
-The Day 12 BERT module uses the same review CSV and downloads its pretrained
+The Day 13 BERT module uses the same review CSV and downloads its pretrained
 model and tokenizer the first time it runs. The support-ticket categories are
 weak labels generated from review keywords for a routing demonstration; they
 are not a substitute for labeled support-ticket data.
 
-### Gemini setup for Days 14 and 17
+### Gemini setup for Days 14, 17, and 19
 
 Create a `.env` file in the project root (or copy `.env.example`) and add:
 
@@ -147,11 +130,11 @@ GEMINI_TTS_MODEL=gemini-2.5-flash-preview-tts
 
 Keep the key private; `.env` is ignored by Git. Gemini requests require internet access and may incur charges. Your account must have access to the selected models. Day 14 reads the first 80 reviews from `data/amazon-reviews/train.csv` in the headerless Amazon Polarity format (`label,title,content`). Add `data/product_policy.txt` to provide store information, or the script uses example information.
 
-## Phase 1 — Days 1–4: Build customer-churn models
+## Phase 1 - Customer churn (Days 1-5)
 
-The first four days teach the computer to estimate whether a customer may
-leave, then improve and compare different models. They use the same Telco
-customer dataset.
+These days use the Telco customer dataset to estimate whether a customer may
+leave. They progress from a baseline through model comparison, tuning, feature
+engineering, and a neural network.
 
 ### Day 1 — First churn prediction
 
@@ -239,8 +222,6 @@ the end of this README.
 
 **Notebook:** `notebooks\RetailMind_Churn_Days_1_to_4.ipynb`.
 
-## Phase 2 — Day 5: Try a neural network for churn
-
 ### Day 5 — Keras ANN
 
 **In brief:** Train a small neural network and compare it with Day 4.
@@ -262,7 +243,7 @@ python -m src.day5_ann
 
 **Notebook:** `notebooks\RetailMind_Churn_Day_5_ANN.ipynb`.
 
-## Phase 3 — Days 6–8: Classify and explain product photos
+## Phase 2 - Product vision (Days 6-8 and 11)
 
 These days use product pictures. The catalog label is `masterCategory`, a
 broad category such as Apparel or Footwear.
@@ -351,7 +332,45 @@ python src\day8_explainable_vision.py data\fashion-product-images-small\images\1
 
 **Notebook:** `notebooks\RetailMind_Day_8_Explainable_Vision.ipynb`.
 
-## Phase 4 — Days 9–10: Forecast future demand
+### Day 11 — VAE image augmentation
+
+**In brief:** Train a convolutional VAE on the training split of the rare
+`Free Items` class. Its largest article subtype, `Free Gifts`, provides a
+subset for learning a generator.
+
+**What it does:** Day 6's saved confusion matrix shows zero correct
+predictions for `Free Items` and `Sporting Goods`; the catalog has 105
+`Free Items` images versus thousands for the common categories. The VAE
+trains only on the `Free Gifts` subset of the training split, keeping the
+classifier's validation and test images out of generator training.
+
+Generate candidate samples:
+
+```powershell
+python src\day11_vae_augmentation.py --generate
+```
+
+Inspect `reports\day11_vae_candidates.png` for realism and diversity. Copy
+only realistic candidate JPEGs into
+`data\fashion-product-images-small\day11_synthetic_free_items\approved\`.
+Then fine-tune the saved Day 7 classifier and compare per-class results on
+the unchanged Day 6 test split:
+
+```powershell
+python src\day11_vae_augmentation.py --evaluate
+```
+
+The generated candidates were visibly blurry and lacked realistic product
+detail, so none were approved. The classifier comparison was therefore not
+run; no fairness or accuracy lift is claimed. The script will not train with
+unreviewed candidates. It saves VAE training history and candidate diversity;
+baseline/augmented confusion matrices, per-class accuracy, and the augmented
+classifier are produced only after approved images are supplied. Synthetic
+images should not be treated as real customer or product diversity.
+
+**Notebook:** `notebooks\RetailMind_Day_11_VAE_Augmentation.ipynb`. The notebook loads the saved training history, candidate-quality report, and contact sheet. Its report-review cells do not retrain the model; fresh training requires TensorFlow.
+
+## Phase 3 - Demand forecasting (Days 9-10)
 
 ### Day 9 — LSTM demand forecasting
 
@@ -417,92 +436,12 @@ python src\day10_seq2seq_attention.py --data data\store-item-demand-forecasting\
 
 **Notebook:** `notebooks\RetailMind_Day_10_Seq2Seq_Attention.ipynb`.
 
-## Phase 5 — Day 11: Augment a rare product-image category
+## Phase 4 - Text intelligence (Days 12-13)
 
-### Day 11 — VAE image augmentation
+These days use BERT and a TF-IDF baseline to analyze review sentiment and
+explore support-ticket routing.
 
-**In brief:** Train a convolutional VAE on the training split of the rare
-`Free Items` class. Its largest article subtype, `Free Gifts`, provides a
-subset for learning a generator.
-
-**What it does:** Day 6's saved confusion matrix shows zero correct
-predictions for `Free Items` and `Sporting Goods`; the catalog has 105
-`Free Items` images versus thousands for the common categories. The VAE
-trains only on the `Free Gifts` subset of the training split, keeping the
-classifier's validation and test images out of generator training.
-
-Generate candidate samples:
-
-```powershell
-python src\day11_vae_augmentation.py --generate
-```
-
-Inspect `reports\day11_vae_candidates.png` for realism and diversity. Copy
-only realistic candidate JPEGs into
-`data\fashion-product-images-small\day11_synthetic_free_items\approved\`.
-Then fine-tune the saved Day 7 classifier and compare per-class results on
-the unchanged Day 6 test split:
-
-```powershell
-python src\day11_vae_augmentation.py --evaluate
-```
-
-The generated candidates were visibly blurry and lacked realistic product
-detail, so none were approved. The classifier comparison was therefore not
-run; no fairness or accuracy lift is claimed. The script will not train with
-unreviewed candidates. It saves VAE training history and candidate diversity;
-baseline/augmented confusion matrices, per-class accuracy, and the augmented
-classifier are produced only after approved images are supplied. Synthetic
-images should not be treated as real customer or product diversity.
-
-**Notebook:** `notebooks\RetailMind_Day_11_VAE_Augmentation.ipynb`. The notebook loads the saved training history, candidate-quality report, and contact sheet. Its report-review cells do not retrain the model; fresh training requires TensorFlow.
-
-## Phase 6 — Day 12: Understand review sentiment and route tickets
-
-### Day 12 — Fine-tune a Transformers text classifier
-
-**In brief:** Fine-tune a pretrained DistilBERT model for review sentiment
-and a second classifier for review-derived support-ticket categories.
-
-**What it does:** Uses the Day 13 TF-IDF baseline's saved metrics as a
-reference, evaluates BERT with per-class precision, recall, and F1, and
-exports a comparison report. Ticket categories are assigned by transparent
-keyword rules over reviews, so their scores are a weak-label demonstration,
-not an evaluation on real support tickets. The completed CPU run reached
-**91.67% sentiment accuracy** versus the Day 13 baseline's **87.33%**; these
-are separate holdouts, so the 4.34-point difference is indicative, not a
-controlled same-example comparison. The review-derived router reached
-**33.65% accuracy** and is not ready for real ticket routing.
-
-Run the Day 13 baseline first so the comparison metrics are available:
-
-```powershell
-python src\day13_review_sentiment.py
-```
-
-Then train both Day 12 models:
-
-```powershell
-python src\day12_bert_text_intelligence.py
-```
-
-The default model is `distilbert-base-uncased`, trained for one epoch. Use
-`--max-per-class`, `--ticket-max-per-class`, `--epochs`, or `--model-name` to
-adjust training. The first run downloads the pretrained weights from the
-Hugging Face Hub.
-
-**Outputs:** `models\day12_bert_sentiment\`,
-`models\day12_bert_ticket_router\`, `reports\day12_bert_metrics.csv`,
-`reports\day12_ticket_routing_metrics.csv`, and
-`reports\day12_bert_comparison.csv`. For inference, use
-`predict_sentiment(text)` or `route_support_ticket(text)` from
-`src.day12_bert_text_intelligence`.
-
-**Notebook:** `notebooks\RetailMind_Day_12_BERT_Text_Intelligence.ipynb`. The notebook displays the saved sentiment and ticket-routing evaluation reports. Fresh fine-tuning requires PyTorch and Transformers.
-
-## Phase 7 — Day 13: Preserve the classical review baseline
-
-### Day 13 — Classical sentiment baseline
+### Day 12 — Classical sentiment baseline
 
 **In brief:** Clean review text, represent it with TF-IDF, and classify it
 as positive or negative with Logistic Regression.
@@ -525,23 +464,69 @@ python -c "import nltk; nltk.download('stopwords')"
 **Run:**
 
 ```powershell
-python src\day13_review_sentiment.py
+python src\day12_review_sentiment.py
 ```
 
 For a different CSV path or sample size:
 
 ```powershell
-python src\day13_review_sentiment.py --data path\to\reviews.csv --max-per-class 3000
+python src\day12_review_sentiment.py --data path\to\reviews.csv --max-per-class 3000
 ```
 
-**Outputs:** `models\day13_review_sentiment.joblib`,
-`reports\day13_review_metrics.csv`, and
-`reports\day13_informative_terms.csv`. The module also provides
+**Outputs:** `models\day12_review_sentiment.joblib`,
+`reports\day12_review_metrics.csv`, and
+`reports\day12_informative_terms.csv`. The module also provides
 `predict_reviews()` for scoring new review text after training.
 
-**Notebook:** `notebooks\RetailMind_Day_13_Review_Sentiment.ipynb`.
+**Notebook:** `notebooks\RetailMind_Day_12_Review_Sentiment.ipynb`.
 
-## Day 14 ? Gemini review summaries and support
+### Day 13 — Fine-tune a Transformers text classifier
+
+**In brief:** Fine-tune a pretrained DistilBERT model for review sentiment
+and a second classifier for review-derived support-ticket categories.
+
+**What it does:** Uses the Day 12 TF-IDF baseline's saved metrics as a
+reference, evaluates BERT with per-class precision, recall, and F1, and
+exports a comparison report. Ticket categories are assigned by transparent
+keyword rules over reviews, so their scores are a weak-label demonstration,
+not an evaluation on real support tickets. The completed CPU run reached
+**91.67% sentiment accuracy** versus the Day 12 baseline's **87.33%**; these
+are separate holdouts, so the 4.34-point difference is indicative, not a
+controlled same-example comparison. The review-derived router reached
+**33.65% accuracy** and is not ready for real ticket routing.
+
+Run the Day 12 baseline first so the comparison metrics are available:
+
+```powershell
+python src\day12_review_sentiment.py
+```
+
+Then train both Day 13 models:
+
+```powershell
+python src\day13_bert_text_intelligence.py
+```
+
+The default model is `distilbert-base-uncased`, trained for one epoch. Use
+`--max-per-class`, `--ticket-max-per-class`, `--epochs`, or `--model-name` to
+adjust training. The first run downloads the pretrained weights from the
+Hugging Face Hub.
+
+**Outputs:** `models\day13_bert_sentiment\`,
+`models\day13_bert_ticket_router\`, `reports\day13_bert_metrics.csv`,
+`reports\day13_ticket_routing_metrics.csv`, and
+`reports\day13_bert_comparison.csv`. For inference, use
+`predict_sentiment(text)` or `route_support_ticket(text)` from
+`src.day13_bert_text_intelligence`.
+
+**Notebook:** `notebooks\RetailMind_Day_13_BERT_Text_Intelligence.ipynb`. The notebook displays the saved sentiment and ticket-routing evaluation reports. Fresh fine-tuning requires PyTorch and Transformers.
+
+## Phase 5 - Generative AI (Days 14-17)
+
+These days use Gemini for customer assistance and product search, and Stable
+Diffusion to generate marketing images and product variations for a short video.
+
+### Day 14 ? Gemini review summaries and support
 
 Day 14 summarizes the first 80 Amazon reviews and asks two sample support questions using the store information. It saves the summary in `reports/day14_review_summaries.json`.
 
@@ -551,7 +536,7 @@ python src/day14_llm_assistant.py
 
 Set your Gemini key in `.env` first. You can also run all cells in `notebooks/RetailMind_Day_14_LLM_Assistant.ipynb`.
 
-## Day 15 ? Marketing image
+### Day 15 ? Marketing image
 
 Day 15 uses Stable Diffusion to create a tote-bag marketing image from a prompt. Change the prompt in `src/day15_marketing_imagery.py` to describe another image.
 
@@ -561,7 +546,7 @@ python src/day15_marketing_imagery.py
 
 The image is saved as `reports/day15_marketing/tote.png`. The first run downloads the model; generation can be slow on a CPU. The notebook is `notebooks/RetailMind_Day_15_Marketing_Imagery.ipynb`.
 
-## Day 16 ? Image variations and video
+### Day 16 ? Image variations and video
 
 Day 16 reads `data/fashion-product-images-small/images/15970.jpg`, creates two variations with Stable Diffusion, and combines them into a short video. Change the image path or prompt in the script to use a different product.
 
@@ -571,7 +556,7 @@ python src/day16_image_variations_video.py
 
 The images and `promo_clip.mp4` are saved in `reports/day16_variations/`. The first run downloads the model and may take a long time on a CPU. The notebook is `notebooks/RetailMind_Day_16_Image_Variations_Video.ipynb`.
 
-## Day 17 ? Gemini product search and voice
+### Day 17 ? Gemini product search and voice
 
 Day 17 sends a sample of 10 catalog photos to Gemini, asks it to find products matching a text description, and compares products with the first photo. A separate Gemini text-to-speech model creates a sample spoken reply in `reports/day17_voice_reply.wav`. This is a small demonstration, not a search of the full catalog.
 
@@ -580,6 +565,49 @@ python src/day17_voice_multimodal_search.py
 ```
 
 Set your Gemini key in `.env` first. You can change the query and spoken text in the script. The notebook is `notebooks/RetailMind_Day_17_Voice_Multimodal_Search.ipynb`. These requests send product photos to Gemini and may incur API charges.
+
+## Phase 6 - Retrieval-augmented support (Days 18-19)
+
+These days index product and policy passages for semantic search and use the
+retrieved passages to ground a Gemini support assistant.
+
+### Day 18 - Build a searchable knowledge base
+
+Day 18 reads up to the first 200 products from
+`data/fashion-product-images-small/styles.csv` and a store policy from
+`data/product_policy.txt`. If the policy file is absent, it uses the supplied
+`data/day18_example_policy.txt`; that example is not a real store policy.
+It splits the text into overlapping passages, embeds them with
+`all-MiniLM-L6-v2`, and stores them in a persistent ChromaDB collection.
+The first run downloads the embedding model. It also prints results for two
+sample searches.
+
+```powershell
+python src/day18_rag_knowledge_base.py
+```
+
+The database is saved in `models/day18_chroma/`. Collection names contain a
+content fingerprint, so changing the input can create another collection.
+The notebook is `notebooks/RetailMind_Day_18_RAG_Knowledge_Base.ipynb`.
+
+### Day 19 - Answer questions using retrieved passages
+
+Run Day 18 first and set `GEMINI_API_KEY` in `.env` as described above.
+Day 19 embeds each question, retrieves up to three passages from the Day 18
+collection, and sends them to Gemini with instructions to cite passages and
+say when the answer is unknown. It prints the answer and supporting passages
+for three example questions. The catalog is only a sample, and generated
+answers and citations should be checked against the displayed passages.
+
+```powershell
+python src/day19_rag_assistant.py
+```
+
+If the database contains multiple Day 18 collections, set
+`DAY18_COLLECTION` in `.env` to the desired collection name printed by
+Day 18. The Gemini request sends the question and retrieved passages to the
+API, requires internet access, and may incur charges. The notebook is
+`notebooks/RetailMind_Day_19_RAG_Assistant.ipynb`.
 
 ## Run the full customer-churn workflow
 
