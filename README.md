@@ -1,4 +1,4 @@
-# RetailMind AI
+# RetailMind AI (Artificial Intelligence)
 
 RetailMind is a learning project built in small steps. Each day adds a new
 machine-learning feature to the same project.
@@ -6,13 +6,13 @@ machine-learning feature to the same project.
 ## Project phases
 
 - **Phase 1 - Customer churn (Days 1-5):** Build, compare, and improve models that predict whether a customer may leave, ending with a neural network.  
-  D1: Logistic Regression | D2: Decision Tree, Random Forest, SVM | D3: model tuning of d2 | D4: feature engineering and Random Forest | D5: Keras ANN
+  D1: Logistic Regression | D2: Decision Tree, Random Forest, SVM (Support Vector Machine) | D3: model tuning of d2 | D4: feature engineering and Random Forest | D5: Keras ANN (Artificial Neural Network)
 - **Phase 2 - Product vision (Days 6-8 and 11):** Classify product images, explain predictions, and explore synthetic images for an underrepresented category.  
-  D6: CNN | D7: ResNet50 | D8: Grad-CAM | D11: VAE
+  D6: CNN (Convolutional Neural Network) | D7: ResNet50 (50-layer Residual Network) | D8: Grad-CAM (Gradient-weighted Class Activation Mapping) | D11: VAE (Variational Autoencoder)
 - **Phase 3 - Demand forecasting (Days 9-10):** Predict next-day and seven-day sales from historical demand.  
-  D9: LSTM | D10: Seq2Seq LSTM with attention
-- **Phase 4 - Text intelligence (Days 12-13):** Analyze review sentiment and explore support-ticket routing using BERT and a TF-IDF baseline.  
-  D12: NLTK, TF-IDF and Logistic Regression | D13: DistilBERT
+  D9: LSTM (Long Short-Term Memory) | D10: Seq2Seq (Sequence-to-Sequence) LSTM with attention
+- **Phase 4 - Text intelligence (Days 12-13):** Analyze review sentiment and explore support-ticket routing using BERT (Bidirectional Encoder Representations from Transformers) and a TF-IDF (Term Frequency-Inverse Document Frequency) baseline.  
+  D12: NLTK (Natural Language Toolkit), TF-IDF and Logistic Regression | D13: DistilBERT (Distilled BERT)
 - **Phase 5 - Generative AI (Days 14-17):** Use Gemini for customer support and product search, and generate marketing images and product variations using Stable Diffusion.  
   D14: Gemini | D15: Stable Diffusion | D16: Stable Diffusion and video | D17: Gemini multimodal search and text-to-speech
 - **Phase 6 - Retrieval-augmented support (Days 18-19):** Build a searchable product and policy knowledge base and use retrieved passages to answer questions.  
@@ -23,13 +23,13 @@ and available results. Day 11 appears with the other product-vision work.
 
 ### Results at a glance
 
-Accuracy, precision, recall and F1 below are test scores unless marked as
+Accuracy, precision, recall and F1 (F1-score) below are test scores unless marked as
 cross-validation (CV). For churn, recall measures how many customers who
-actually left the model identified. MAE and RMSE measure forecast error, so
+actually left the model identified. MAE (Mean Absolute Error) and RMSE (Root Mean Squared Error) measure forecast error, so
 lower values are better.
 
-- **Day 1 - Churn baseline:** Prepared Telco customer data and trained Logistic Regression to establish a starting point. Accuracy 73.81%, precision 50.43%, recall 78.34%, F1 61.36%, ROC-AUC 0.841.
-- **Day 2 - Model comparison:** Compared Decision Tree, Random Forest and RBF SVM; SVM was selected for its highest CV recall, even though Random Forest had the highest test accuracy. Test accuracy: SVM 74.38%, Decision Tree 72.82%, Random Forest 78.14%. CV recall: SVM 77.93%, Decision Tree 48.76%, Random Forest 46.09%.
+- **Day 1 - Churn baseline:** Prepared Telco customer data and trained Logistic Regression to establish a starting point. Accuracy 73.81%, precision 50.43%, recall 78.34%, F1 61.36%, ROC-AUC (Receiver Operating Characteristic Area Under the Curve) 0.841.
+- **Day 2 - Model comparison:** Compared Decision Tree, Random Forest and RBF (Radial Basis Function) SVM; SVM was selected for its highest CV recall, even though Random Forest had the highest test accuracy. Test accuracy: SVM 74.38%, Decision Tree 72.82%, Random Forest 78.14%. CV recall: SVM 77.93%, Decision Tree 48.76%, Random Forest 46.09%.
 - **Day 3 - Model tuning:** Used grid search to tune all three Day 2 models and selected the tuned RBF SVM as the best by CV recall. Best CV recall: SVM 81.74%, Decision Tree 77.93%, Random Forest 72.78%. The selected SVM used C=0.5 and gamma=auto; its test accuracy was 72.39%. Test scores for the other tuned models were not saved.
 - **Day 4 - Feature engineering:** Created additional customer features, selected the top 30 transformed features, and trained a new Random Forest. Its accuracy improved over the Day 3 SVM, while recall fell. Random Forest test accuracy 77.36%; CV recall 62.54%.
 - **Day 5 - Churn neural network:** Trained a Keras ANN and compared it with the Day 4 Random Forest on the same test data. The ANN had higher accuracy but lower churn recall. ANN test accuracy 79.42%; Random Forest test accuracy 77.36%.
@@ -45,7 +45,7 @@ lower values are better.
 - **Day 15 - Marketing imagery:** Used Stable Diffusion to generate a tote-bag marketing image from a prompt. No accuracy score.
 - **Day 16 - Product variations and video:** Used Stable Diffusion to generate two variations of a product photo and combined them into a short video. No accuracy score.
 - **Day 17 - Product search and voice:** Sent a sample of 10 product photos to Gemini for text-based matching and image comparison, then generated a spoken reply with text-to-speech. No benchmark saved.
-- **Day 18 - RAG knowledge base:** Split up to 200 catalog descriptions and a store policy into passages, embedded them with Sentence Transformers, and stored them in ChromaDB for semantic search. An example policy is used when no store policy is supplied; no benchmark saved.
+- **Day 18 - RAG (Retrieval-Augmented Generation) knowledge base:** Split up to 200 catalog descriptions and a store policy into passages, embedded them with Sentence Transformers, and stored them in ChromaDB for semantic search. An example policy is used when no store policy is supplied; no benchmark saved.
 - **Day 19 - RAG assistant:** Retrieved up to three Day 18 passages for each question and asked Gemini to answer with citations or say it does not know. Answers and citations should be checked against the displayed passages; no benchmark saved.
 
 ## Set up the project
@@ -59,7 +59,7 @@ python -m pip install -r requirements.txt
 ### Customer dataset for Days 1–5
 
 Download the [Telco Customer Churn dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn).
-Put its CSV file in `data\` with one of these names:
+Put its CSV (Comma-Separated Values) file in `data\` with one of these names:
 
 - `Telco-Customer-Churn.csv`
 - `WA_Fn-UseC_-Telco-Customer-Churn.csv`
@@ -265,7 +265,7 @@ python src\day6_cnn.py
 ```
 
 The script trains both models. Training the full photo catalog can take a
-long time, especially on a CPU.
+long time, especially on a CPU (Central Processing Unit).
 
 **Outputs:** Fashion-MNIST model `models\day6_fashion_mnist_prototype.keras`,
 catalog model `models\day6_master_category_cnn.keras`, and the
@@ -328,7 +328,7 @@ path:
 python src\day8_explainable_vision.py data\fashion-product-images-small\images\15970.jpg
 ```
 
-**Outputs:** PNG overlays in `reports\day8_gradcam\`.
+**Outputs:** PNG (Portable Network Graphics) overlays in `reports\day8_gradcam\`.
 
 **Notebook:** `notebooks\RetailMind_Day_8_Explainable_Vision.ipynb`.
 
@@ -351,7 +351,7 @@ python src\day11_vae_augmentation.py --generate
 ```
 
 Inspect `reports\day11_vae_candidates.png` for realism and diversity. Copy
-only realistic candidate JPEGs into
+only realistic candidate JPEGs (Joint Photographic Experts Group images) into
 `data\fashion-product-images-small\day11_synthetic_free_items\approved\`.
 Then fine-tune the saved Day 7 classifier and compare per-class results on
 the unchanged Day 6 test split:
@@ -564,7 +564,7 @@ Day 17 sends a sample of 10 catalog photos to Gemini, asks it to find products m
 python src/day17_voice_multimodal_search.py
 ```
 
-Set your Gemini key in `.env` first. You can change the query and spoken text in the script. The notebook is `notebooks/RetailMind_Day_17_Voice_Multimodal_Search.ipynb`. These requests send product photos to Gemini and may incur API charges.
+Set your Gemini key in `.env` first. You can change the query and spoken text in the script. The notebook is `notebooks/RetailMind_Day_17_Voice_Multimodal_Search.ipynb`. These requests send product photos to Gemini and may incur API (Application Programming Interface) charges.
 
 ## Phase 6 - Retrieval-augmented support (Days 18-19)
 
