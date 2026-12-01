@@ -38,11 +38,17 @@ lower values are better.
 - **Day 8 - Explainable vision:** Reused the Day 7 model and generated Grad-CAM heatmaps showing image regions that influenced predictions. No new classifier or accuracy score.
 - **Day 9 - Demand forecasting:** Trained an LSTM on the previous 28 days of sales to predict next-day demand, evaluated across 500 store-item series. Test MAE 6.70 and RMSE 8.83 sales.
 - **Day 10 - Multi-day forecasting:** Used a Seq2Seq LSTM with attention to forecast seven days and compared its first day against Day 9 on the same windows. Seven-day MAE 8.72 and RMSE 11.57 sales; one-day MAE 9.11 for Day 10 versus 6.62 for Day 9.
+
 - **Day 11 - Image augmentation:** Trained a VAE on a subset of the rare Free Items category and generated candidates for classifier augmentation. The images were blurry, none were approved, and the classifier comparison was not run; no improvement was measured.
+
 - **Day 12 - Review sentiment baseline:** Used NLTK, TF-IDF and Logistic Regression to classify positive and negative reviews and identify informative terms. The current saved script report records 87.50% accuracy; the Day 13 comparison report records 87.33% for its earlier baseline, on a separate split from Day 13.
+
 - **Day 13 - Text intelligence:** Fine-tuned DistilBERT for review sentiment and a separate ticket router trained on keyword-derived weak labels. Sentiment accuracy 91.67%, macro F1 91.67%; ticket-router accuracy 33.65%, macro F1 29.84%. The router is not ready for real support tickets.
+
 - **Day 14 - Gemini assistant:** Summarized 80 Amazon reviews and answered sample customer questions using store information. No benchmark saved.
+
 - **Day 15 - Marketing imagery:** Used Stable Diffusion to generate a tote-bag marketing image from a prompt. No accuracy score.
+
 - **Day 16 - Product variations and video:** Used Stable Diffusion to generate two variations of a product photo and combined them into a short video. No accuracy score.
 - **Day 17 - Product search and voice:** Sent a sample of 10 product photos to Gemini for text-based matching and image comparison, then generated a spoken reply with text-to-speech. No benchmark saved.
 - **Day 18 - RAG (Retrieval-Augmented Generation) knowledge base:** Split up to 200 catalog descriptions and a store policy into passages, embedded them with Sentence Transformers, and stored them in ChromaDB for semantic search. An example policy is used when no store policy is supplied; no benchmark saved.
