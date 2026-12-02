@@ -14,3 +14,10 @@ python-dotenv
 sentence-transformers
 chromadb
 langchain-text-splitters
+
+# Day 20: hybrid retrieval and evaluation
+langchain-community
+langchain-google-genai
+rank-bm25
+ragas
+datasets

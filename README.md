@@ -644,3 +644,14 @@ predictions, use `src.predict.predict(customer_data)` after training Day 4.
 
 Datasets and trained models are kept off GitHub. Check dataset permissions
 before sharing downloaded data.
+
+## Portal D34: Advanced RAG
+
+The portal calls these project increments Day 20. Day 20 uses the Day 18 Chroma collection for BM25 and vector retrieval, reciprocal-rank fusion and cross-encoder reranking. Run Day 18 first, install the new requirements and set `GEMINI_API_KEY` in `.env`.
+
+```powershell
+python src/day20_advanced_rag.py --question "What is the return policy?"
+python src/day20_advanced_rag.py --evaluate
+```
+
+Evaluation runs the same questions against Day 19 and Day 20, saving RAGAS faithfulness and answer relevance results in `reports/day20_evaluation/`. Edit `data/day20_evaluation.json` when using a policy other than the supplied example. API calls and model downloads require internet access and may incur charges. Compare and inspect the results before choosing a retrieval configuration; no results or winning configuration are claimed in advance. See `notebooks/RetailMind_Day_20_Advanced_RAG.ipynb`.
