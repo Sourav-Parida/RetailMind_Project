@@ -15,8 +15,8 @@ machine-learning feature to the same project.
   D12: NLTK (Natural Language Toolkit), TF-IDF and Logistic Regression | D13: DistilBERT (Distilled BERT)
 - **Phase 5 - Generative AI (Days 14-17):** Use Gemini for customer support and product search, and generate marketing images and product variations using Stable Diffusion.  
   D14: Gemini | D15: Stable Diffusion | D16: Stable Diffusion and video | D17: Gemini multimodal search and text-to-speech
-- **Phase 6 - Retrieval-augmented support (Days 18-19):** Build a searchable product and policy knowledge base and use retrieved passages to answer questions.  
-  D18: Sentence Transformers and ChromaDB | D19: retrieval and Gemini
+- **Phase 6 - Retrieval-augmented support (Days 18-19):** Build a searchable product and policy knowledge base and use retrieved passages to answer questions. D18: Sentence Transformers and ChromaDB | D19: retrieval and Gemini
+- **Phase 7 - Advanced RAG and retail agent (Days 20-21):** Evaluate hybrid retrieval and add transaction lookup tools. D20: hybrid retrieval and RAGAS | D21: tool-calling agent
 
 The day-by-day sections below describe the methods, setup, commands, outputs,
 and available results. Day 11 appears with the other product-vision work.
@@ -53,6 +53,10 @@ lower values are better.
 - **Day 17 - Product search and voice:** Sent a sample of 10 product photos to Gemini for text-based matching and image comparison, then generated a spoken reply with text-to-speech. No benchmark saved.
 - **Day 18 - RAG (Retrieval-Augmented Generation) knowledge base:** Split up to 200 catalog descriptions and a store policy into passages, embedded them with Sentence Transformers, and stored them in ChromaDB for semantic search. An example policy is used when no store policy is supplied; no benchmark saved.
 - **Day 19 - RAG assistant:** Retrieved up to three Day 18 passages for each question and asked Gemini to answer with citations or say it does not know. Answers and citations should be checked against the displayed passages; no benchmark saved.
+
+- **Day 20 - Advanced RAG (portal D34):** Adds keyword and vector retrieval, reranking, and a RAGAS comparison with Day 19. The comparison has not been run; no scores or winning configuration are recorded.
+
+- **Day 21 - Retail agent (portal D35):** Adds historical order and product lookup tools and connects them to the RAG assistant. The dataset does not provide live inventory or delivery status.
 
 ## Set up the project
 
@@ -615,6 +619,66 @@ Day 18. The Gemini request sends the question and retrieved passages to the
 API, requires internet access, and may incur charges. The notebook is
 `notebooks/RetailMind_Day_19_RAG_Assistant.ipynb`.
 
+## Phase 7 - Advanced RAG and retail agent (Days 20-21)
+
+The portal presents these increments under **D34** and **D35** respectively.
+Each notebook contains its own implementation and does not import the matching
+Python script. Run either the notebook or the script; they do not need one
+another. Both use the Day 18 knowledge base and the dependencies in
+`requirements.txt`.
+
+### Day 20 - Hybrid retrieval and evaluation (portal D34)
+
+Day 20 combines BM25 keyword search and vector search with reciprocal-rank
+fusion, then reranks candidate passages with a cross-encoder. It uses the
+Day 18 Chroma collection and Gemini to answer questions from those passages.
+
+First run Day 18, install the requirements, and set `GEMINI_API_KEY` in
+`.env`. If more than one Day 18 collection exists, also set
+`DAY18_COLLECTION` to the desired collection name. The embedding and
+cross-encoder models download on first use.
+
+Run the script:
+
+```powershell
+python src/day20_advanced_rag.py --question "What is the return policy?"
+python src/day20_advanced_rag.py --evaluate
+```
+
+Or run `notebooks/RetailMind_Day_20_Advanced_RAG.ipynb` from the project root
+or notebooks folder. Its evaluation cell is commented out by default; enable
+it to run the comparison.
+
+The evaluation compares Day 19 vector retrieval with Day 20 on the same
+questions, using RAGAS faithfulness and answer relevance. Results are saved
+under `reports/day20_evaluation/`. The questions in
+`data/day20_evaluation.json` refer to the supplied example policy; update them
+if the index uses a different policy. The comparison has not yet been run,
+so there are no measured scores or selected best configuration. Gemini calls
+and model downloads require internet access; API calls may incur charges.
+
+### Day 21 - Order and product tools (portal D35)
+
+Day 21 uses LangChain tools and Gemini function calling to look up historical
+invoices and products, and to answer knowledge-base questions using Day 20
+retrieval. It can call more than one tool for a question and reports missing
+results. The Online Retail II dataset contains historical transactions, not
+live inventory or shipping status, so those details cannot be determined.
+
+Download [Online Retail II from UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
+as CSV or Excel, set `GEMINI_API_KEY` in `.env`, and build the Day 18 index.
+For Excel files, the loader reads all sheets. Run the script with your path:
+
+```powershell
+python src/day21_retail_agent.py --data data/online_retail_II.xlsx --question "Find invoice 489434 and look up WHITE HANGING HEART"
+```
+
+Or run `notebooks/RetailMind_Day_21_Retail_Agent.ipynb` independently; set
+`data_path` in its setup cell to your downloaded file. The notebook embeds the
+retrieval and agent code. Requests send the question and tool results to
+Gemini and may incur charges. The tools are a demonstration; use real customer
+data only with suitable authentication and authorization.
+
 ## Run the full customer-churn workflow
 
 This command runs **Days 1–5 only**. It does not run the product-photo or
@@ -644,22 +708,3 @@ predictions, use `src.predict.predict(customer_data)` after training Day 4.
 
 Datasets and trained models are kept off GitHub. Check dataset permissions
 before sharing downloaded data.
-
-## Portal D34: Advanced RAG
-
-The portal calls these project increments Day 20. Day 20 uses the Day 18 Chroma collection for BM25 and vector retrieval, reciprocal-rank fusion and cross-encoder reranking. Run Day 18 first, install the new requirements and set `GEMINI_API_KEY` in `.env`.
-
-```powershell
-python src/day20_advanced_rag.py --question "What is the return policy?"
-python src/day20_advanced_rag.py --evaluate
-```
-
-Evaluation runs the same questions against Day 19 and Day 20, saving RAGAS faithfulness and answer relevance results in `reports/day20_evaluation/`. Edit `data/day20_evaluation.json` when using a policy other than the supplied example. API calls and model downloads require internet access and may incur charges. Compare and inspect the results before choosing a retrieval configuration; no results or winning configuration are claimed in advance. See `notebooks/RetailMind_Day_20_Advanced_RAG.ipynb`.
-
-For Day 21, download UCI Online Retail II as CSV or Excel and run:
-
-```powershell
-python src/day21_retail_agent.py --data data/online_retail_II.xlsx --question "Find invoice 489434 and look up WHITE HANGING HEART"
-```
-
-The agent can call order, product and Day 20 knowledge-base tools, including multiple tools for one question. The dataset records historical transactions, not live inventory or delivery status; the tools explicitly report that limitation. These tools are a demonstration and require authentication and authorization before use with real customer data. See `notebooks/RetailMind_Day_21_Retail_Agent.ipynb`.
