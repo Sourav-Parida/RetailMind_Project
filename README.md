@@ -16,7 +16,7 @@ machine-learning feature to the same project.
 - **Phase 5 - Generative AI (Days 14-17):** Use Gemini for customer support and product search, and generate marketing images and product variations using Stable Diffusion.  
   D14: Gemini | D15: Stable Diffusion | D16: Stable Diffusion and video | D17: Gemini multimodal search and text-to-speech
 - **Phase 6 - Retrieval-augmented support (Days 18-19):** Build a searchable product and policy knowledge base and use retrieved passages to answer questions. D18: Sentence Transformers and ChromaDB | D19: retrieval and Gemini
-- **Phase 7 - Advanced RAG and retail agent (Days 20-21):** Evaluate hybrid retrieval and add transaction lookup tools. D20: hybrid retrieval and RAGAS | D21: tool-calling agent
+- **Phase 7 - Advanced RAG and retail agents (Days 20-22):** Evaluate hybrid retrieval, add transaction lookup tools, and coordinate specialist agents. D20: hybrid retrieval and RAGAS | D21: tool-calling agent | D22: LangGraph orchestration
 
 The day-by-day sections below describe the methods, setup, commands, outputs,
 and available results. Day 11 appears with the other product-vision work.
@@ -57,6 +57,8 @@ lower values are better.
 - **Day 20 - Advanced RAG (portal D34):** Adds keyword and vector retrieval, reranking, and a RAGAS comparison with Day 19. The comparison has not been run; no scores or winning configuration are recorded.
 
 - **Day 21 - Retail agent (portal D35):** Adds historical order and product lookup tools and connects them to the RAG assistant. The dataset does not provide live inventory or delivery status.
+
+- **Day 22 - Multi-agent orchestration (portal D36):** Routes requests among support, order and inventory specialists using LangGraph. The workflow has not been evaluated on real support cases.
 
 ## Set up the project
 
@@ -619,12 +621,12 @@ Day 18. The Gemini request sends the question and retrieved passages to the
 API, requires internet access, and may incur charges. The notebook is
 `notebooks/RetailMind_Day_19_RAG_Assistant.ipynb`.
 
-## Phase 7 - Advanced RAG and retail agent (Days 20-21)
+## Phase 7 - Advanced RAG and retail agents (Days 20-22)
 
-The portal presents these increments under **D34** and **D35** respectively.
+The portal presents these increments under **D34**, **D35**, and **D36**, respectively.
 Each notebook contains its own implementation and does not import the matching
 Python script. Run either the notebook or the script; they do not need one
-another. Both use the Day 18 knowledge base and the dependencies in
+another. All three use the Day 18 knowledge base and the dependencies in
 `requirements.txt`.
 
 ### Day 20 - Hybrid retrieval and evaluation (portal D34)
@@ -678,6 +680,22 @@ Or run `notebooks/RetailMind_Day_21_Retail_Agent.ipynb` independently; set
 retrieval and agent code. Requests send the question and tool results to
 Gemini and may incur charges. The tools are a demonstration; use real customer
 data only with suitable authentication and authorization.
+
+### Day 22 - Multi-agent orchestration (portal D36)
+
+Day 22 uses a LangGraph supervisor and shared state to route requests to support,
+order and inventory specialists. It reuses the Day 20 retrieval and Day 21
+transaction tools, and limits routing steps. Install requirements, build the
+Day 18 index, provide the Online Retail II dataset and set `GEMINI_API_KEY`.
+The historical dataset does not contain live inventory or delivery status.
+
+```powershell
+python src/day22_multi_agent.py --data data/online_retail_II.xlsx --question "Find invoice 489434 and look up WHITE HANGING HEART"
+```
+
+Alternatively run `notebooks/RetailMind_Day_22_Multi_Agent.ipynb` independently
+and set `data_path` to your dataset. Both approaches call Gemini and may incur
+charges. The multi-agent workflow has not been evaluated on real support cases.
 
 ## Run the full customer-churn workflow
 

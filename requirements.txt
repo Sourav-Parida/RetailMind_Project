@@ -25,3 +25,6 @@ datasets
 # Day 21: Online Retail II Excel files
 openpyxl
 xlrd
+
+# Day 22: multi-agent orchestration
+langgraph
