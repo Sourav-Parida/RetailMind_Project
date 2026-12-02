@@ -21,3 +21,7 @@ langchain-google-genai
 rank-bm25
 ragas
 datasets
+
+# Day 21: Online Retail II Excel files
+openpyxl
+xlrd

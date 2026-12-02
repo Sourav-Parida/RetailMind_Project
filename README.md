@@ -655,3 +655,11 @@ python src/day20_advanced_rag.py --evaluate
 ```
 
 Evaluation runs the same questions against Day 19 and Day 20, saving RAGAS faithfulness and answer relevance results in `reports/day20_evaluation/`. Edit `data/day20_evaluation.json` when using a policy other than the supplied example. API calls and model downloads require internet access and may incur charges. Compare and inspect the results before choosing a retrieval configuration; no results or winning configuration are claimed in advance. See `notebooks/RetailMind_Day_20_Advanced_RAG.ipynb`.
+
+For Day 21, download UCI Online Retail II as CSV or Excel and run:
+
+```powershell
+python src/day21_retail_agent.py --data data/online_retail_II.xlsx --question "Find invoice 489434 and look up WHITE HANGING HEART"
+```
+
+The agent can call order, product and Day 20 knowledge-base tools, including multiple tools for one question. The dataset records historical transactions, not live inventory or delivery status; the tools explicitly report that limitation. These tools are a demonstration and require authentication and authorization before use with real customer data. See `notebooks/RetailMind_Day_21_Retail_Agent.ipynb`.
