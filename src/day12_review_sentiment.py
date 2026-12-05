@@ -190,8 +190,22 @@ def train_model(dataset_path=None, max_per_class=MAX_PER_CLASS,
     return accuracy
 
 
-def predict_reviews(reviews, model_path=MODEL_PATH):
-    """Predict sentiment with the saved TF-IDF model."""
+def predict_reviews(reviews, model_path=None):
+    """Use BERT for review sentiment; pass a Day 12 artifact to use TF-IDF."""
+    if model_path is None:
+        if __package__:
+            from .day13_bert_text_intelligence import predict_sentiment
+        else:
+            from day13_bert_text_intelligence import predict_sentiment
+
+        result = predict_sentiment(reviews)
+        if isinstance(reviews, str):
+            return {"sentiment": result["label"], "confidence": result["confidence"]}
+        return [
+            {"sentiment": row["label"], "confidence": row["confidence"]}
+            for row in result
+        ]
+
     model_path = Path(model_path)
     if not model_path.is_file():
         raise FileNotFoundError(f"Train the Day 12 model first: {model_path}")
