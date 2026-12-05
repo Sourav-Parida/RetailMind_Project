@@ -1,0 +1,4 @@
+Model,CV_Recall,Best_Settings
+SVM,0.7919627742767998,{'model__C': 0.5}
+Decision Tree,0.7792707235085968,{'model__max_depth': 4}
+Random Forest,0.6963257170297759,"{'model__max_depth': 10, 'model__n_estimators': 150}"
