@@ -263,5 +263,5 @@ def run(dataset_path=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", help="Path to a supported sales train.csv")
+    parser.add_argument("--data", help="Path to the Store Item Demand Forecasting train.csv")
     run(parser.parse_args().data)

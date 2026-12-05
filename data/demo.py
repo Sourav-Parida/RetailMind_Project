@@ -4,13 +4,8 @@ import zipfile
 # Repository root 
 
 ROOT = Path(__file__).resolve().parent  
-# Change this to your ZIP filename 
-
-ZIP_PATH = ROOT / "fashion-product-images-small.zip"  
-# Extract into data folder 
-# 
-
-DATA_DIR = ROOT
+DATA_DIR = ROOT / "Fashion_Product_Images_Small"
+ZIP_PATH = DATA_DIR / "archive.zip"
 DATA_DIR.mkdir(parents=True, exist_ok=True)  
 
 if not ZIP_PATH.exists():     

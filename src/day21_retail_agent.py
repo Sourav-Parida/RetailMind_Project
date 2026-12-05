@@ -14,15 +14,9 @@ def load_transactions(path):
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Online Retail II file not found: {path}")
-    if path.suffix.lower() in (".xls", ".xlsx"):
-        sheets = pd.read_excel(path, sheet_name=None, dtype=str)
-        data = pd.concat(sheets.values(), ignore_index=True)
-    else:
-        data = pd.read_csv(path, dtype=str, encoding="utf-8-sig")
+    sheets = pd.read_excel(path, sheet_name=None, dtype=str)
+    data = pd.concat(sheets.values(), ignore_index=True)
     data.columns = [str(c).strip().lower().replace(" ", "") for c in data.columns]
-    aliases = {"invoice": "invoice", "invoiceno": "invoice", "stockcode": "stockcode",
-               "description": "description", "quantity": "quantity", "invoicedate": "invoicedate"}
-    data = data.rename(columns=aliases)
     missing = {"invoice", "stockcode", "description", "quantity", "invoicedate"} - set(data.columns)
     if missing:
         raise ValueError(f"Missing columns: {sorted(missing)}")
@@ -112,7 +106,7 @@ def make_agent(data):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", required=True, help="Online Retail II CSV or Excel file")
+    parser.add_argument("--data", required=True, help="Online Retail II XLSX workbook")
     parser.add_argument("--question", default="Find invoice 489434 and look up WHITE HANGING HEART T-LIGHT HOLDER.")
     args = parser.parse_args()
     load_dotenv(ROOT / ".env")

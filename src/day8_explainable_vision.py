@@ -4,7 +4,7 @@ Run from the repository root to explain three sample catalog photos:
     python src/day8_explainable_vision.py
 
 Pass one or more image paths to choose specific photos:
-    python src/day8_explainable_vision.py data/fashion-product-images-small/images/15970.jpg
+    python src/day8_explainable_vision.py data/Fashion_Product_Images_Small/images/15970.jpg
 """
 
 import argparse
@@ -17,7 +17,7 @@ import tensorflow as tf
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_DIR = ROOT / "data" / "fashion-product-images-small"
+CATALOG_DIR = ROOT / "data" / "Fashion_Product_Images_Small"
 MODEL_PATHS = (
     (
         ROOT / "models" / "day7_master_category_resnet50.keras",
@@ -158,12 +158,9 @@ def main():
     if not image_paths:
         image_dir = CATALOG_DIR / "images"
         if not image_dir.is_dir():
-            image_dir = CATALOG_DIR / "myntradataset" / "images"
-        if not image_dir.is_dir():
             raise FileNotFoundError(
                 "Product photo folder not found. Expected "
-                f"{CATALOG_DIR / 'images'} or "
-                f"{CATALOG_DIR / 'myntradataset' / 'images'}."
+                f"{image_dir}."
             )
         image_paths = sorted(image_dir.glob("*.jpg"))[:3]
         if not image_paths:

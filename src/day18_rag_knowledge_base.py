@@ -1,4 +1,4 @@
-﻿"""Day 18: create a searchable product and store-policy knowledge base."""
+"""Day 18: create a searchable product and store-policy knowledge base."""
 
 import csv
 import hashlib
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     # 1. Read a small sample from the product catalog.
-    catalog = ROOT / "data" / "fashion-product-images-small" / "styles.csv"
+    catalog = ROOT / "data" / "Fashion_Product_Images_Small" / "styles.csv"
     documents = []
     with catalog.open(encoding="utf-8-sig", newline="") as file:
         for product in csv.DictReader(file):
@@ -29,10 +29,10 @@ def main():
                 break
 
     # Read the store policy if available; otherwise use a clearly labeled example.
-    policy = ROOT / "data" / "product_policy.txt"
+    policy = ROOT / "data" / "Store_Policy" / "product_policy.txt"
     if not policy.is_file():
-        policy = ROOT / "data" / "day18_example_policy.txt"
-        print("Using example policy. Add data/product_policy.txt for your store.")
+        policy = ROOT / "data" / "Store_Policy" / "day18_example_policy.txt"
+        print("Using example policy. Add data/Store_Policy/product_policy.txt for your store.")
     documents.append((policy.read_text(encoding="utf-8"), policy.name, "policy"))
 
     # 2. Split documents into small overlapping passages.

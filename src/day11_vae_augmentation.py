@@ -240,8 +240,6 @@ def identify_target_category(records):
 def _load_article_types():
     csv_path = DATA_DIR / "styles.csv"
     if not csv_path.is_file():
-        csv_path = DATA_DIR / "myntradataset" / "styles.csv"
-    if not csv_path.is_file():
         raise FileNotFoundError(f"Could not find styles.csv under {DATA_DIR}.")
     image_dir = csv_path.parent / "images"
     article_types = {}

@@ -1,7 +1,6 @@
 """Train an LSTM to forecast daily store or store-item demand.
 
-Put a Rossmann ``train.csv`` in ``data/rossmann-store-sales/`` or a Store Item
-Demand ``train.csv`` in ``data/store-item-demand-forecasting/``, then run:
+Use the Store Item Demand Forecasting training CSV, then run:
     python src/day9_demand_forecasting.py
 
 The script holds out the latest 20% of dates for testing, writes MAE/RMSE and
@@ -18,8 +17,7 @@ import tensorflow as tf
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
-DATA_CSV = None
+DATA_CSV = ROOT / "data" / "Store_Item_Demand_Forecasting" / "train.csv"
 MODEL_DIR = ROOT / "models"
 REPORT_DIR = ROOT / "reports"
 
@@ -40,65 +38,17 @@ AUTOTUNE = tf.data.AUTOTUNE
 
 
 def resolve_dataset_path(dataset_path=None):
-    """Find a supported Kaggle training CSV or validate a configured path."""
-    if dataset_path is not None:
-        path = Path(dataset_path)
-        if not path.is_absolute():
-            path = (ROOT / path).resolve()
-        if not path.is_file():
-            raise FileNotFoundError(f"Demand dataset CSV not found: {path}")
-        return path
-
-    candidates = [
-        DATA_CSV,
-        DATA_DIR / "rossmann-store-sales" / "train.csv",
-        DATA_DIR / "store-item-demand-forecasting" / "train.csv",
-        DATA_DIR / "train.csv",
-    ]
-    for candidate in candidates:
-        if candidate is not None and Path(candidate).is_file():
-            return Path(candidate)
-
-    raise FileNotFoundError(
-        "Could not find a demand dataset. Place Rossmann train.csv in "
-        f"{DATA_DIR / 'rossmann-store-sales'} or Store Item Demand train.csv "
-        f"in {DATA_DIR / 'store-item-demand-forecasting'}, or set DATA_CSV "
-        "near the top of src/day9_demand_forecasting.py."
-    )
+    path = ROOT / Path(dataset_path) if dataset_path else DATA_CSV
+    if not path.is_file():
+        raise FileNotFoundError(f"Demand dataset CSV not found: {path}")
+    return path
 
 
 def load_sales_frame(csv_path):
-    """Read and validate the Rossmann or Store Item Demand CSV."""
-    frame = pd.read_csv(csv_path)
-    column_lookup = {str(column).strip().lower(): column for column in frame.columns}
-
-    def find_column(candidates, required=True):
-        for candidate in candidates:
-            if candidate in column_lookup:
-                return column_lookup[candidate]
-        if required:
-            expected = ", ".join(candidates)
-            raise ValueError(
-                f"{csv_path.name} must contain one of these columns: {expected}. "
-                f"Found: {list(frame.columns)}"
-            )
-        return None
-
-    date_column = find_column(("date",))
-    sales_column = find_column(("sales",))
-    group_columns = []
-    for aliases in (("store", "store_id"), ("item", "item_id")):
-        column = find_column(aliases, required=False)
-        if column is not None:
-            group_columns.append(column)
-    if not any(str(column).strip().lower() in {"store", "store_id"}
-               for column in group_columns):
-        raise ValueError(
-            "The demand data must contain a Store/store_id column to form "
-            "separate store or store-item time series."
-        )
-
-    frame = frame[[date_column, *group_columns, sales_column]].copy()
+    """Read the Store Item Demand CSV."""
+    date_column, sales_column = "date", "sales"
+    group_columns = ["store", "item"]
+    frame = pd.read_csv(csv_path, usecols=[date_column, sales_column, *group_columns])
     frame[date_column] = pd.to_datetime(frame[date_column], errors="coerce")
     frame[sales_column] = pd.to_numeric(frame[sales_column], errors="coerce")
     original_rows = len(frame)

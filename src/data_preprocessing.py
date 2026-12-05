@@ -11,31 +11,18 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = PROJECT_ROOT / "data" / "Telco_Customer_Churn"
 MODEL_DIR = PROJECT_ROOT / "models"
 REPORT_DIR = PROJECT_ROOT / "reports"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
-DATA_FILENAMES = (
-    "Telco-Customer-Churn.csv",
-    "WA_Fn-UseC_-Telco-Customer-Churn.csv",
-    "telco_customer_churn.csv",
-)
 
 
 def find_dataset(data_dir: str | Path = DATA_DIR) -> Path:
-    """Find a supported Telco CSV in the project's data directory."""
-    directory = Path(data_dir)
-    for filename in DATA_FILENAMES:
-        candidate = directory / filename
-        if candidate.is_file():
-            return candidate
-
-    expected = ", ".join(DATA_FILENAMES)
-    raise FileNotFoundError(
-        f"No Telco Customer Churn CSV found in {directory}. "
-        f"Place the downloaded dataset there using one of these names: {expected}"
-    )
+    path = Path(data_dir) / "Telco-Customer-Churn.csv"
+    if not path.is_file():
+        raise FileNotFoundError(f"Dataset not found: {path}")
+    return path
 
 
 def load_data(file_path: str | Path | None = None) -> pd.DataFrame:

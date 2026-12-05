@@ -1,4 +1,4 @@
-﻿"""Day 17: search product images and make a spoken reply with Gemini."""
+"""Day 17: search product images and make a spoken reply with Gemini."""
 
 import base64
 import csv
@@ -28,7 +28,7 @@ def ask_gemini(model, parts, audio=False):
 
 
 def main():
-    catalog = root / "data" / "fashion-product-images-small"
+    catalog = root / "data" / "Fashion_Product_Images_Small"
     model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     # Collect a small sample of product photos.

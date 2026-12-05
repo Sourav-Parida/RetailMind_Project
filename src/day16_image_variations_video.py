@@ -1,4 +1,4 @@
-﻿"""Day 16: make product image variations and a short video."""
+"""Day 16: make product image variations and a short video."""
 
 from pathlib import Path
 
@@ -15,7 +15,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
 
     # Change this image or prompt to create a different campaign.
-    image = Image.open(root / "data" / "fashion-product-images-small" / "images" / "15970.jpg").convert("RGB")
+    image = Image.open(root / "data" / "Fashion_Product_Images_Small" / "images" / "15970.jpg").convert("RGB")
     image = image.resize((512, 512))
     prompt = "Professional product photograph, warm lighting, clean background, retail campaign"
 

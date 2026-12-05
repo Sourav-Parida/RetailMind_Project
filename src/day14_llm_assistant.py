@@ -20,7 +20,7 @@ def ask_gemini(prompt):
         data=json.dumps({
             "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
             "messages": [{"role": "user", "content": prompt}],
-        }).encode("utf-8"),
+        }).encode("utf-8-sig"),
         headers={
             "Authorization": f"Bearer {os.getenv('GEMINI_API_KEY')}",
             "Content-Type": "application/json",
@@ -31,11 +31,11 @@ def ask_gemini(prompt):
 
 
 def main():
-    # Read the first 80 reviews from the Amazon Polarity dataset.
+    # Read the first 80 reviews from Amazon Fine Food Reviews.
     reviews = []
-    with (ROOT / "data" / "amazon-reviews" / "train.csv").open(encoding="utf-8", newline="") as file:
-        for row in csv.reader(file):
-            reviews.append(row[1] + ": " + row[2])
+    with (ROOT / "data" / "Amazon_Fine_Food_Review" / "Reviews.csv").open(encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            reviews.append(row["Summary"] + ": " + row["Text"])
             if len(reviews) == 80:
                 break
 
@@ -49,8 +49,8 @@ def main():
     )
 
     # Use your store information if available, or use this example.
-    if (ROOT / "data" / "product_policy.txt").is_file():
-        store_info = (ROOT / "data" / "product_policy.txt").read_text(encoding="utf-8")
+    if (ROOT / "data" / "Store_Policy" / "product_policy.txt").is_file():
+        store_info = (ROOT / "data" / "Store_Policy" / "product_policy.txt").read_text(encoding="utf-8")
     else:
         store_info = (
             "Everyday Tote is made of cotton canvas and holds 18 litres. "

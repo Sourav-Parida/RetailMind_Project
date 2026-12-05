@@ -90,7 +90,7 @@ def evaluate():
     collection, embedder = open_index()
     baseline = make_assistant()
     hybrid = make_retriever(collection, embedder)
-    questions = json.loads((ROOT / "data/day20_evaluation.json").read_text(encoding="utf-8"))
+    questions = json.loads((ROOT / "data/Store_Policy/day20_evaluation.json").read_text(encoding="utf-8"))
     judge = LangchainLLMWrapper(ChatGoogleGenerativeAI(model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"), google_api_key=os.getenv("GEMINI_API_KEY")))
     embeddings = LangchainEmbeddingsWrapper(GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001", google_api_key=os.getenv("GEMINI_API_KEY")))
     output = ROOT / "reports/day20_evaluation"

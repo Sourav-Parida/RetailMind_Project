@@ -1,22 +1,20 @@
-"""Fine-tune a BERT-family model for review sentiment and ticket routing.
-
-Run from the repository root:
-    python src/day13_bert_text_intelligence.py
-"""
+"""Fine-tune DistilBERT using the Day 12 notebook model and review split."""
 
 import argparse
-import csv
-import itertools
-import json
-import math
 import os
-import random
 from pathlib import Path
+from time import perf_counter
 
+import joblib
+import pandas as pd
+from nltk.tokenize import RegexpTokenizer
+from sklearn.metrics import classification_report
+from sklearn.model_selection import train_test_split
 import torch
 from torch.utils.data import Dataset
 
-os.environ.setdefault("USE_TF", "0")
+# Use the PyTorch backend for this notebook.
+os.environ["USE_TF"] = "0"
 
 from transformers import (
     AutoModelForSequenceClassification,
@@ -26,34 +24,25 @@ from transformers import (
     TrainingArguments,
 )
 
-
 ROOT = Path(__file__).resolve().parents[1]
-DATA_PATHS = (
-    ROOT / "data" / "amazon-reviews" / "train.csv",
-    ROOT / "data" / "amazon_polarity" / "train.csv",
-    ROOT / "data" / "Reviews.csv",
-)
-BASELINE_METRICS_PATH = ROOT / "reports" / "day12_review_metrics.csv"
-SENTIMENT_MODEL_DIR = ROOT / "models" / "day13_bert_sentiment"
-ROUTER_MODEL_DIR = ROOT / "models" / "day13_bert_ticket_router"
-METRICS_PATH = ROOT / "reports" / "day13_bert_metrics.csv"
-COMPARISON_PATH = ROOT / "reports" / "day13_bert_comparison.csv"
+BASELINE_PATH = ROOT / "models/day12_review_sentiment_notebook.joblib"
+SENTIMENT_MODEL_DIR = ROOT / "models/day13_bert_sentiment"
+ROUTER_MODEL_DIR = ROOT / "models/day13_bert_ticket_router"
+REPORT_DIR = ROOT / "reports"
 MODEL_NAME = "distilbert-base-uncased"
-MAX_PER_CLASS = 3000
 TICKET_MAX_PER_CLASS = 128
 MAX_LENGTH = 128
 EPOCHS = 1
 SEED = 42
-SENTIMENT_LABELS = ("negative", "positive")
+
+
 TICKET_LABELS = (
     "shipping_delivery",
     "returns_refunds",
     "product_quality",
     "general_product_feedback",
 )
-LABEL_COLUMNS = {"label", "sentiment", "score", "rating", "overall", "stars"}
-TEXT_COLUMNS = {"title", "summary", "content", "review", "reviewtext", "text"}
-RATING_COLUMNS = {"score", "rating", "overall", "stars"}
+
 ROUTING_KEYWORDS = {
     "shipping_delivery": (
         "ship", "deliver", "arriv", "package", "shipment", "tracking", "late",
@@ -66,133 +55,6 @@ ROUTING_KEYWORDS = {
         "stopped working", "fell apart", "poorly made",
     ),
 }
-
-
-def _find_dataset(dataset_path=None):
-    if dataset_path:
-        path = Path(dataset_path)
-        if not path.is_absolute():
-            path = ROOT / path
-        if not path.is_file():
-            raise FileNotFoundError(f"Review dataset CSV not found: {path}")
-        return path
-    for path in DATA_PATHS:
-        if path.is_file():
-            return path
-    expected = "\n".join(str(path) for path in DATA_PATHS)
-    raise FileNotFoundError(
-        "Amazon review CSV not found. Place it in data/amazon-reviews/ or "
-        f"pass --data:\n{expected}"
-    )
-
-
-def _sentiment_label(value, column_name, label_encoding):
-    value = str(value).strip().lower()
-    if value in {"negative", "neg", "bad"}:
-        return 0
-    if value in {"positive", "pos", "good"}:
-        return 1
-    try:
-        score = float(value)
-    except ValueError:
-        return None
-
-    if column_name in RATING_COLUMNS:
-        if score <= 2:
-            return 0
-        if score >= 4:
-            return 1
-        return None
-    if label_encoding == "zero_one":
-        return int(score) if score in {0, 1} else None
-    if label_encoding == "one_two":
-        return int(score == 2) if score in {1, 2} else None
-    return None
-
-
-def load_review_examples(csv_path, max_per_class=MAX_PER_CLASS):
-    """Load a balanced raw-text sample from headed or headerless CSV files."""
-    if max_per_class < 1:
-        raise ValueError("max_per_class must be at least 1.")
-
-    samples = {0: [], 1: []}
-    with Path(csv_path).open("r", encoding="utf-8-sig", newline="") as file:
-        reader = csv.reader(file)
-        first_row = next(reader, None)
-        if first_row is None:
-            raise ValueError(f"No review rows found in {csv_path}.")
-
-        normalized_columns = [column.strip().lower() for column in first_row]
-        has_header = (
-            bool(LABEL_COLUMNS.intersection(normalized_columns))
-            and bool(TEXT_COLUMNS.intersection(normalized_columns))
-        )
-        if has_header:
-            label_index = next(
-                index for index, name in enumerate(normalized_columns)
-                if name in LABEL_COLUMNS
-            )
-            text_indices = [
-                index for index, name in enumerate(normalized_columns)
-                if name in TEXT_COLUMNS
-            ]
-            label_column = normalized_columns[label_index]
-            rows = reader
-        else:
-            if len(first_row) < 2:
-                raise ValueError(
-                    "A headerless review CSV must contain a label and text."
-                )
-            label_index = 0
-            text_indices = list(range(1, len(first_row)))
-            label_column = "label"
-            rows = itertools.chain((first_row,), reader)
-
-        first_rows = list(itertools.islice(rows, 1000))
-        numeric_labels = set()
-        for row in first_rows:
-            try:
-                numeric_labels.add(float(row[label_index]))
-            except (IndexError, ValueError):
-                continue
-        if 0 in numeric_labels:
-            label_encoding = "zero_one"
-        elif 1 in numeric_labels or 2 in numeric_labels:
-            label_encoding = "one_two"
-        else:
-            label_encoding = None
-
-        for row in itertools.chain(first_rows, rows):
-            raw_label = row[label_index] if label_index < len(row) else ""
-            label = _sentiment_label(
-                raw_label, label_column, label_encoding
-            )
-            if label is None or len(samples[label]) >= max_per_class:
-                if all(len(items) >= max_per_class for items in samples.values()):
-                    break
-                continue
-            text = " ".join(
-                row[index].strip()
-                for index in text_indices
-                if index < len(row) and row[index].strip()
-            )
-            if text:
-                samples[label].append(text)
-
-    counts = {
-        SENTIMENT_LABELS[label]: len(texts)
-        for label, texts in samples.items()
-    }
-    if min(map(len, samples.values())) < 3:
-        raise ValueError(
-            "Need at least three examples for each sentiment. "
-            f"Loaded counts: {counts}"
-        )
-    print(f"Loaded review sample: {counts}")
-    texts = samples[0] + samples[1]
-    labels = [0] * len(samples[0]) + [1] * len(samples[1])
-    return texts, labels
-
 
 def build_ticket_examples(review_texts, max_per_class=TICKET_MAX_PER_CLASS):
     """Create weakly labeled routing examples from review text.
@@ -216,7 +78,7 @@ def build_ticket_examples(review_texts, max_per_class=TICKET_MAX_PER_CLASS):
     if min(counts.values()) < 3:
         raise ValueError(
             "Not enough review-derived examples for every ticket category. "
-            f"Loaded counts: {counts}. Increase --max-per-class or use a "
+            f"Loaded counts: {counts}. Increase the Day 12 sample size or use a "
             "larger review CSV."
         )
     print(f"Weakly labeled ticket sample: {counts}")
@@ -229,30 +91,39 @@ def build_ticket_examples(review_texts, max_per_class=TICKET_MAX_PER_CLASS):
     return texts, labels
 
 
-def _stratified_split(texts, labels, seed=SEED, test_fraction=0.2):
-    """Make a deterministic per-class split without another ML dependency."""
-    grouped = {}
-    for index, label in enumerate(labels):
-        grouped.setdefault(label, []).append(index)
+def load_baseline():
+    if not BASELINE_PATH.is_file():
+        raise FileNotFoundError("Run and save the Day 12 notebook before running Day 13.")
 
-    rng = random.Random(seed)
-    train_indices, test_indices = [], []
-    for label_indices in grouped.values():
-        if len(label_indices) < 2:
-            raise ValueError("Every class needs at least two examples.")
-        rng.shuffle(label_indices)
-        test_count = max(1, math.ceil(len(label_indices) * test_fraction))
-        test_count = min(test_count, len(label_indices) - 1)
-        test_indices.extend(label_indices[:test_count])
-        train_indices.extend(label_indices[test_count:])
-    rng.shuffle(train_indices)
-    rng.shuffle(test_indices)
-    return (
-        [texts[index] for index in train_indices],
-        [texts[index] for index in test_indices],
-        [labels[index] for index in train_indices],
-        [labels[index] for index in test_indices],
+    baseline = joblib.load(BASELINE_PATH)
+    if "sentiment_split" not in baseline:
+        raise ValueError("Rerun the updated Day 12 notebook to save the original split.")
+
+    return baseline
+
+
+def make_report(labels, predictions, class_names):
+    return classification_report(
+        labels, predictions, labels=list(range(len(class_names))),
+        target_names=class_names, output_dict=True, zero_division=0,
     )
+
+
+def evaluate_baseline(baseline, test_reviews, test_labels):
+    # Use exactly the text cleaning and feature mapping stored by Day 12.
+    word_tokenizer = RegexpTokenizer(r"[a-z]+")
+    stop_words = set(baseline["stop_words"])
+
+    start = perf_counter()
+    cleaned_test = [
+        " ".join(word for word in word_tokenizer.tokenize(text.lower()) if word not in stop_words)
+        for text in test_reviews
+    ]
+    features = baseline["vectorizer"].transform(cleaned_test)
+    predictions = baseline["classifier"].predict(features)
+    baseline_ms = 1000 * (perf_counter() - start) / len(test_labels)
+    baseline_train = baseline["train_seconds"]
+    return make_report(test_labels, predictions, baseline["labels"]), baseline_train, baseline_ms
 
 
 class ReviewDataset(Dataset):
@@ -275,339 +146,136 @@ class ReviewDataset(Dataset):
         return encoded
 
 
-def _class_metrics(true_labels, predicted_labels, label_names):
-    total = len(true_labels)
-    correct = sum(
-        truth == prediction
-        for truth, prediction in zip(true_labels, predicted_labels)
-    )
-    rows = []
-    f1_scores = []
-    for label_id, label_name in enumerate(label_names):
-        true_positive = sum(
-            truth == label_id and prediction == label_id
-            for truth, prediction in zip(true_labels, predicted_labels)
-        )
-        false_positive = sum(
-            truth != label_id and prediction == label_id
-            for truth, prediction in zip(true_labels, predicted_labels)
-        )
-        false_negative = sum(
-            truth == label_id and prediction != label_id
-            for truth, prediction in zip(true_labels, predicted_labels)
-        )
-        support = sum(truth == label_id for truth in true_labels)
-        precision = (
-            true_positive / (true_positive + false_positive)
-            if true_positive + false_positive else 0.0
-        )
-        recall = true_positive / support if support else 0.0
-        f1 = (
-            2 * precision * recall / (precision + recall)
-            if precision + recall else 0.0
-        )
-        f1_scores.append(f1)
-        rows.append({
-            "label": label_name,
-            "precision": precision,
-            "recall": recall,
-            "f1": f1,
-            "support": support,
-        })
-    return {
-        "accuracy": correct / total if total else 0.0,
-        "macro_f1": sum(f1_scores) / len(f1_scores) if f1_scores else 0.0,
-        "per_class": rows,
-    }
+def fine_tune(split, class_names, tokenizer, model_dir, epochs):
+    train_texts, test_texts, train_labels, test_labels = split
+    train_data = ReviewDataset(train_texts, train_labels, tokenizer, MAX_LENGTH)
+    test_data = ReviewDataset(test_texts, test_labels, tokenizer, MAX_LENGTH)
 
-
-def _train_classifier(
-    texts,
-    labels,
-    label_names,
-    model_dir,
-    model_name,
-    max_length,
-    epochs,
-    seed,
-):
-    train_texts, test_texts, train_labels, test_labels = _stratified_split(
-        texts, labels, seed
-    )
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    # Start each task with pretrained weights and a new classification head.
     model = AutoModelForSequenceClassification.from_pretrained(
-        model_name,
-        num_labels=len(label_names),
-        id2label=dict(enumerate(label_names)),
-        label2id={name: index for index, name in enumerate(label_names)},
-    )
-    train_dataset = ReviewDataset(
-        train_texts, train_labels, tokenizer, max_length
-    )
-    test_dataset = ReviewDataset(
-        test_texts, test_labels, tokenizer, max_length
-    )
-    training_args = TrainingArguments(
-        output_dir=str(model_dir / "training"),
-        num_train_epochs=epochs,
-        learning_rate=2e-5,
-        weight_decay=0.01,
-        per_device_train_batch_size=8,
-        per_device_eval_batch_size=16,
-        eval_strategy="no",
-        save_strategy="no",
-        logging_strategy="no",
-        report_to=[],
-        dataloader_pin_memory=False,
-        seed=seed,
-        data_seed=seed,
-        fp16=torch.cuda.is_available(),
-        disable_tqdm=True,
+        MODEL_NAME, num_labels=len(class_names), id2label=dict(enumerate(class_names))
     )
     trainer = Trainer(
         model=model,
-        args=training_args,
-        train_dataset=train_dataset,
-        data_collator=DataCollatorWithPadding(tokenizer=tokenizer),
+        args=TrainingArguments(
+            output_dir=str(model_dir),
+            num_train_epochs=epochs,
+            per_device_train_batch_size=8,
+            learning_rate=2e-5,
+            save_strategy="no",
+            report_to="none",
+            seed=SEED,
+        ),
+        train_dataset=train_data,
+        data_collator=DataCollatorWithPadding(tokenizer),
     )
+
+    start = perf_counter()
     trainer.train()
-    predictions = trainer.predict(test_dataset).predictions
-    if isinstance(predictions, tuple):
-        predictions = predictions[0]
-    predicted_labels = [
-        max(range(len(scores)), key=scores.__getitem__)
-        for scores in predictions.tolist()
-    ]
-    metrics = _class_metrics(test_labels, predicted_labels, label_names)
-    model_dir.mkdir(parents=True, exist_ok=True)
-    trainer.model.config.max_length = max_length
+    train_seconds = perf_counter() - start
+
+    start = perf_counter()
+    predictions = trainer.predict(test_data).predictions.argmax(axis=1)
+    predict_ms = 1000 * (perf_counter() - start) / len(test_labels)
+
+    model.config.review_max_length = MAX_LENGTH
     trainer.save_model(str(model_dir))
     tokenizer.save_pretrained(model_dir)
-    return metrics, len(train_labels), len(test_labels)
+    report = make_report(test_labels, predictions, class_names)
+    return report, train_seconds, predict_ms
 
 
-def _read_classical_baseline():
-    if not BASELINE_METRICS_PATH.is_file():
-        raise FileNotFoundError(
-            "Run the existing classical baseline first: "
-            "python src/day12_review_sentiment.py. "
-            f"Expected its metrics at {BASELINE_METRICS_PATH}."
-        )
-    with BASELINE_METRICS_PATH.open("r", encoding="utf-8", newline="") as file:
-        row = next(csv.DictReader(file), None)
-    if not row or not row.get("accuracy"):
-        raise ValueError(
-            f"Classical baseline metrics are invalid: {BASELINE_METRICS_PATH}"
-        )
-    return float(row["accuracy"])
+def train_text_intelligence(epochs=EPOCHS):
+    baseline = load_baseline()
+    sentiment_split = baseline["sentiment_split"]
+    train_reviews, test_reviews, _, test_labels = sentiment_split
+    sentiment_labels = baseline["labels"]
 
-
-def _write_metrics(path, task, metrics, train_count, test_count):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=[
-                "task", "label", "accuracy", "macro_f1", "precision",
-                "recall", "f1", "train_examples", "test_examples",
-            ],
-        )
-        writer.writeheader()
-        for row in metrics["per_class"]:
-            writer.writerow({
-                "task": task,
-                "label": row["label"],
-                "accuracy": metrics["accuracy"],
-                "macro_f1": metrics["macro_f1"],
-                "precision": row["precision"],
-                "recall": row["recall"],
-                "f1": row["f1"],
-                "train_examples": train_count,
-                "test_examples": test_count,
-            })
-
-
-def train_text_intelligence(
-    dataset_path=None,
-    max_per_class=MAX_PER_CLASS,
-    ticket_max_per_class=TICKET_MAX_PER_CLASS,
-    model_name=MODEL_NAME,
-    max_length=MAX_LENGTH,
-    epochs=EPOCHS,
-):
-    """Train sentiment and review-derived support-ticket classifiers."""
-    baseline_accuracy = _read_classical_baseline()
-    dataset_path = _find_dataset(dataset_path)
-    review_texts, sentiment_labels = load_review_examples(
-        dataset_path, max_per_class
-    )
-    sentiment_metrics, sentiment_train_count, sentiment_test_count = (
-        _train_classifier(
-            review_texts,
-            sentiment_labels,
-            SENTIMENT_LABELS,
-            SENTIMENT_MODEL_DIR,
-            model_name,
-            max_length,
-            epochs,
-            SEED,
-        )
-    )
-    ticket_texts, ticket_labels = build_ticket_examples(
-        review_texts, ticket_max_per_class
-    )
-    ticket_metrics, ticket_train_count, ticket_test_count = _train_classifier(
-        ticket_texts,
-        ticket_labels,
-        TICKET_LABELS,
-        ROUTER_MODEL_DIR,
-        model_name,
-        max_length,
-        epochs,
-        SEED,
+    baseline_report, baseline_train, baseline_ms = evaluate_baseline(baseline, test_reviews, test_labels)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+    bert_report, bert_train, bert_ms = fine_tune(
+        sentiment_split, sentiment_labels, tokenizer, SENTIMENT_MODEL_DIR, epochs
     )
 
-    _write_metrics(
-        METRICS_PATH,
-        "sentiment",
-        sentiment_metrics,
-        sentiment_train_count,
-        sentiment_test_count,
+    ticket_texts, ticket_labels = build_ticket_examples(train_reviews)
+    ticket_split = train_test_split(
+        ticket_texts, ticket_labels, test_size=0.25, random_state=SEED,
+        stratify=ticket_labels,
     )
-    _write_metrics(
-        ROOT / "reports" / "day13_ticket_routing_metrics.csv",
-        "ticket_routing_weak_labels",
-        ticket_metrics,
-        ticket_train_count,
-        ticket_test_count,
+    ticket_report, _, _ = fine_tune(
+        ticket_split, TICKET_LABELS, tokenizer, ROUTER_MODEL_DIR, epochs
     )
-    COMPARISON_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with COMPARISON_PATH.open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(
-            file,
-            fieldnames=[
-                "model", "accuracy", "macro_f1", "test_examples",
-                "comparison_note",
-            ],
-        )
-        writer.writeheader()
-        writer.writerow({
-            "model": "Day 12 TF-IDF Logistic Regression baseline",
-            "accuracy": baseline_accuracy,
-            "macro_f1": "",
-            "test_examples": "",
-            "comparison_note": "Day 12 saved holdout; separate from Day 13 split",
-        })
-        writer.writerow({
-            "model": f"{model_name} fine-tuned sentiment",
-            "accuracy": sentiment_metrics["accuracy"],
-            "macro_f1": sentiment_metrics["macro_f1"],
-            "test_examples": sentiment_test_count,
-            "comparison_note": "Day 13 held-out split; not the same review rows",
-        })
 
-    print(
-        f"Classical TF-IDF baseline accuracy: {baseline_accuracy:.4f} "
-        "(reference holdout)"
-    )
-    print(
-        f"BERT sentiment accuracy: {sentiment_metrics['accuracy']:.4f}; "
-        f"macro-F1: {sentiment_metrics['macro_f1']:.4f}"
-    )
-    print(
-        "Ticket routing accuracy: "
-        f"{ticket_metrics['accuracy']:.4f}; "
-        f"macro-F1: {ticket_metrics['macro_f1']:.4f}"
-    )
-    print(f"Saved BERT comparison: {COMPARISON_PATH}")
-    return {
-        "sentiment": sentiment_metrics,
-        "ticket_routing": ticket_metrics,
-        "baseline_accuracy": baseline_accuracy,
-    }
+    REPORT_DIR.mkdir(exist_ok=True)
+    comparison = pd.DataFrame([
+        ["TF-IDF", baseline_report["accuracy"], baseline_report["macro avg"]["f1-score"],
+         baseline_train, baseline_ms],
+        ["DistilBERT", bert_report["accuracy"], bert_report["macro avg"]["f1-score"],
+         bert_train, bert_ms],
+    ], columns=["model", "accuracy", "macro_f1", "train_seconds", "prediction_ms_per_review"])
+
+    comparison["macro_f1_lift"] = comparison["macro_f1"] - comparison.loc[0, "macro_f1"]
+    comparison.to_csv(REPORT_DIR / "day13_bert_comparison.csv", index=False)
+    print(comparison.round(3).to_string(index=False))
+    lift = comparison.loc[1, "macro_f1_lift"]
+    print(f"DistilBERT macro-F1 lift: {lift:+.3f}")
+
+    for report, labels, filename in (
+        (baseline_report, sentiment_labels, "day13_classical_metrics.csv"),
+        (bert_report, sentiment_labels, "day13_bert_metrics.csv"),
+        (ticket_report, TICKET_LABELS, "day13_ticket_routing_metrics.csv"),
+    ):
+        table = pd.DataFrame(report).T.loc[list(labels)]
+        table.to_csv(REPORT_DIR / filename, index_label="label")
+
+    return {"baseline": baseline_report, "sentiment": bert_report, "ticket_routing": ticket_report}
 
 
-def _predict(texts, model_dir, single_text):
-    if not model_dir.is_dir():
-        raise FileNotFoundError(
-            f"Train the Day 13 model first: {model_dir}"
-        )
-    texts = [texts] if single_text else list(texts)
-    if not texts:
+def _predict(texts, model_dir):
+    single = isinstance(texts, str)
+    reviews = [texts] if single else list(texts)
+    if not reviews:
         return []
+
+    if not model_dir.is_dir():
+        raise FileNotFoundError(f"Train the Day 13 model first: {model_dir}")
     tokenizer = AutoTokenizer.from_pretrained(model_dir)
     model = AutoModelForSequenceClassification.from_pretrained(model_dir)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model.to(device)
-    model.eval()
-    max_length = getattr(model.config, "max_length", MAX_LENGTH)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model.to(device).eval()
+    max_length = getattr(model.config, "review_max_length", model.config.max_length)
     results = []
-    for start in range(0, len(texts), 16):
-        batch = texts[start:start + 16]
-        encoded = tokenizer(
-            batch,
-            truncation=True,
-            max_length=max_length,
-            padding=True,
-            return_tensors="pt",
-        )
-        encoded = {name: tensor.to(device) for name, tensor in encoded.items()}
-        with torch.no_grad():
-            probabilities = torch.softmax(model(**encoded).logits, dim=-1)
-        for row in probabilities.cpu().tolist():
-            index = max(range(len(row)), key=row.__getitem__)
-            label = model.config.id2label[index]
-            results.append({
-                "label": label,
-                "confidence": float(row[index]),
-            })
-    return results[0] if single_text else results
+    with torch.inference_mode():
+        for start in range(0, len(reviews), 16):
+            inputs = tokenizer(
+                reviews[start:start + 16], truncation=True, padding=True,
+                max_length=max_length, return_tensors="pt",
+            ).to(device)
+            scores, indices = model(**inputs).logits.softmax(dim=-1).max(dim=-1)
+            results.extend(
+                {"label": model.config.id2label[index], "confidence": score}
+                for index, score in zip(indices.tolist(), scores.tolist())
+            )
+    return results[0] if single else results
 
 
 def predict_sentiment(texts):
-    """Predict sentiment for one review or a sequence of reviews."""
-    return _predict(texts, SENTIMENT_MODEL_DIR, isinstance(texts, str))
+    """Predict sentiment for a review or a list of reviews."""
+    return _predict(texts, SENTIMENT_MODEL_DIR)
 
 
 def route_support_ticket(texts):
-    """Predict a routing category for one ticket or a sequence of tickets."""
-    return _predict(texts, ROUTER_MODEL_DIR, isinstance(texts, str))
+    """Predict the route for a ticket or a list of tickets."""
+    return _predict(texts, ROUTER_MODEL_DIR)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", help="Path to Amazon review CSV")
-    parser.add_argument(
-        "--max-per-class",
-        type=int,
-        default=MAX_PER_CLASS,
-        help=f"Maximum reviews per sentiment class (default: {MAX_PER_CLASS})",
-    )
-    parser.add_argument(
-        "--ticket-max-per-class",
-        type=int,
-        default=TICKET_MAX_PER_CLASS,
-        help=(
-            "Maximum review-derived tickets per category "
-            f"(default: {TICKET_MAX_PER_CLASS})"
-        ),
-    )
-    parser.add_argument("--model-name", default=MODEL_NAME)
-    parser.add_argument("--max-length", type=int, default=MAX_LENGTH)
     parser.add_argument("--epochs", type=int, default=EPOCHS)
     args = parser.parse_args()
-    if min(args.max_per_class, args.ticket_max_per_class) < 3:
-        parser.error("Sample limits must be at least 3.")
-    if args.max_length < 8 or args.epochs < 1:
-        parser.error("--max-length must be at least 8 and --epochs at least 1.")
-    train_text_intelligence(
-        dataset_path=args.data,
-        max_per_class=args.max_per_class,
-        ticket_max_per_class=args.ticket_max_per_class,
-        model_name=args.model_name,
-        max_length=args.max_length,
-        epochs=args.epochs,
-    )
+    if args.epochs < 1:
+        parser.error("--epochs must be at least 1.")
+    train_text_intelligence(epochs=args.epochs)
 
 
 if __name__ == "__main__":

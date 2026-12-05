@@ -87,7 +87,7 @@ def run_workflow(graph, question):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--data', required=True, help='Online Retail II CSV or Excel file')
+    parser.add_argument('--data', required=True, help='Online Retail II XLSX workbook')
     parser.add_argument('--question', required=True)
     args = parser.parse_args()
     load_dotenv(ROOT / '.env')

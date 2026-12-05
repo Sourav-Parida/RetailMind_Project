@@ -12,7 +12,7 @@ import tensorflow as tf
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data" / "fashion-product-images-small"
+DATA_DIR = ROOT / "data" / "Fashion_Product_Images_Small"
 MODEL_DIR = ROOT / "models"
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 REPORT_DIR = ROOT / "reports"
@@ -137,8 +137,6 @@ def train_fashion_mnist():
 def load_catalog_records():
     """Read image paths and masterCategory labels from the catalog CSV."""
     csv_path = DATA_DIR / "styles.csv"
-    if not csv_path.is_file():
-        csv_path = DATA_DIR / "myntradataset" / "styles.csv"
     image_dir = csv_path.parent / "images"
     if not csv_path.is_file():
         raise FileNotFoundError(
@@ -436,7 +434,7 @@ def predict_catalog_image(image_path):
 def main():
     # image_path = None
     # Uncomment and set an image path to predict instead of training:
-    image_path = r"data\fashion-product-images-small\images\15970.jpg"
+    image_path = DATA_DIR / "images" / "15970.jpg"
 
     if image_path is not None:
         catalog_model, catalog_class_names = load_catalog_model()
