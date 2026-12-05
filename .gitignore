@@ -4,36 +4,15 @@ __pycache__/
 .venv/
 venv/
 .ipynb_checkpoints/
-data/Telco-Customer-Churn.csv
-data/WA_Fn-UseC_-Telco-Customer-Churn.csv
-data/telco_customer_churn.csv
-data/fashion-product-images-small/
-data/.kagglehub/
-data/amazon-reviews/
-data/amazon_polarity/
-data/Reviews.csv
-# models/*.joblib
-# models/*.keras
-# models/day12_bert_sentiment/
-# models/day12_bert_ticket_router/
-# models/day11_free_items_vae/
-# models/day11_day7_resnet50_augmented.keras
-# models/day17_clip_catalog/
-# models/day6_catalog_article_type_confusion_matrix.csv
-# models/day6_master_category_confusion_matrix.csv
-# models/day9_demand_forecaster_metadata.json
-# models/*_preprocessing.json
-# models/*_classes.json
-# reports/*.csv
-# reports/*.png
-# reports/day8_gradcam/
-# reports/day9_demand_forecast.svg
-# reports/day10_attention.svg
-# reports/day17_voice_reply.wav
-
-# models/day18_chroma/
-
-# Keep generated models and vector databases local.
-models/*
+# models/*
 !models/.gitkeep
 reports/day17_voice_reply.wav
+# Track dataset files, but not ZIP archives or extracted subfolders.
+/data/**/*.zip
+/data/*/*/
+
+# Keep oversized reviews and generated model artifacts local.
+/data/Amazon_Fine_Food_Review/Reviews.csv
+/models/*
+!/models/.gitkeep
+!/models/*.json

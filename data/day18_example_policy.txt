@@ -1,5 +1,0 @@
-﻿EXAMPLE POLICY — for learning only, not an actual store policy.
-
-Returns: Unused items may be returned within 30 days with proof of purchase.
-Delivery: Contact support for delivery times and shipping availability.
-Support: Contact customer support if an item arrives damaged or an order needs assistance.
