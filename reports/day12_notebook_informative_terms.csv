@@ -1,0 +1,41 @@
+sentiment,term,coefficient
+positive,great,6.345066912278758
+positive,excellent,3.945408092976017
+positive,good,3.4268359255899488
+positive,love,3.381978544226492
+positive,best,3.1012233979522112
+positive,easy,2.648839098252471
+positive,perfect,2.332831538796436
+positive,must,2.2985552544443304
+positive,well,2.2697500145366076
+positive,wonderful,2.077486815209788
+positive,amazing,1.9515613607607538
+positive,works,1.8732274239915705
+positive,awesome,1.8336001791287533
+positive,recommend,1.8330233051391742
+positive,loved,1.75866634217653
+positive,highly,1.7491300593014916
+positive,favorite,1.6751067908991315
+positive,loves,1.6677330482086061
+positive,one best,1.582690392576956
+positive,comfortable,1.46338877746506
+negative,not,-6.045139855840747
+negative,bad,-3.826558720246814
+negative,boring,-3.6325414741561115
+negative,waste,-3.2958340379275195
+negative,disappointed,-3.2554741462373817
+negative,worst,-2.994985308808969
+negative,poor,-2.9395179263286493
+negative,money,-2.7907925753005087
+negative,disappointing,-2.4015535800284082
+negative,horrible,-2.2229871619018544
+negative,no,-2.214959034250533
+negative,nothing,-2.1459675543806496
+negative,terrible,-2.0420599180110472
+negative,return,-1.9839164999846353
+negative,waste money,-1.9060866572994986
+negative,would not,-1.8455863858914618
+negative,version,-1.8234942726094867
+negative,would,-1.8229692737781362
+negative,buy,-1.7319155843452225
+negative,not worth,-1.6826640753797026
