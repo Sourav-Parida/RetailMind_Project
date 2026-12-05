@@ -518,6 +518,9 @@ Pass the Day 12 model path explicitly to use the classical model. Use
 
 ## Phase 6 - Generative AI (Days 14-17)
 
+For Days 14 and 17, follow the [Gemini setup](#gemini-setup-for-days-14-17-and-19)
+before running the examples. Days 15 and 16 use Stable Diffusion instead.
+
 These days use Gemini for customer assistance and product search, and Stable
 Diffusion to generate marketing images and product variations for a short video.
 
