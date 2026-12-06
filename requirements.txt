@@ -6,6 +6,7 @@ joblib
 matplotlib
 ipykernel
 tensorflow==2.18.0
+tf-keras~=2.18.0
 pytest>=8,<9
 streamlit>=1.45,<2
 transformers[torch]>=4.46,<4.50
