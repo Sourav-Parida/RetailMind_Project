@@ -17,6 +17,9 @@ python-dotenv
 sentence-transformers
 chromadb
 langchain-text-splitters
+google-genai
+langchain-chroma
+langchain-huggingface
 
 # Day 20: hybrid retrieval and evaluation
 langchain-community
