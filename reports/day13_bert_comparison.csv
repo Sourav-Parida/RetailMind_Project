@@ -1,3 +1,0 @@
-model,accuracy,macro_f1,test_examples,comparison_note
-Day 12 TF-IDF Logistic Regression baseline,0.8733333333333333,,,Day 12 saved holdout; separate from Day 13 split
-distilbert-base-uncased fine-tuned sentiment,0.9166666666666666,0.9166629627983465,1200,Day 13 held-out split; not the same review rows
