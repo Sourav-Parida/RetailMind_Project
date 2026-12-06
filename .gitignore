@@ -13,6 +13,6 @@ reports/day17_voice_reply.wav
 
 # Keep oversized reviews and generated model artifacts local.
 /data/Amazon_Fine_Food_Review/Reviews.csv
-/models/*
+# /models/*
 !/models/.gitkeep
 !/models/*.json

@@ -1,0 +1,7 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "product_chunks": 17869,
+  "policy_chunks": 6,
+  "total_vectors": 17875,
+  "catalog_csv": "C:\\CODEs\\0_LTM\\RetailMind_Project\\data\\Day18_Knowledge_Base\\styles.csv"
+}
