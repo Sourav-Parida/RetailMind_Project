@@ -617,33 +617,30 @@ another. All three use the Day 18 knowledge base and the dependencies in
 
 ### Day 20 - Hybrid retrieval and evaluation (portal D34)
 
-Day 20 combines BM25 keyword search and vector search with reciprocal-rank
-fusion, then reranks candidate passages with a cross-encoder. It uses the
-Day 18 Chroma collection and Gemini to answer questions from those passages.
+Day 20 merges and deduplicates BM25 keyword and vector search results,
+then reranks the candidates with a cross-encoder. It uses the Day 18
+collection in `models/day18_vectorstore/`.
 
-First run Day 18, install the requirements, and set `GEMINI_API_KEY` in
-`.env`. If more than one Day 18 collection exists, also set
-`DAY18_COLLECTION` to the desired collection name. The embedding and
-cross-encoder models download on first use.
+Run the Day 18 notebook first if the vector store is missing. Install
+`requirements.txt` and set `GEMINI_API_KEY` in the root `.env`.
 
-Run the script:
+Run the script from the repository root:
 
 ```powershell
-python src/day20_advanced_rag.py --question "What is the return policy?"
-python src/day20_advanced_rag.py --evaluate
+python src/day20_advanced_rag.py
 ```
 
-Or run `notebooks/RetailMind_Day_20_Advanced_RAG.ipynb` from the project root
-or notebooks folder. Its evaluation cell is commented out by default; enable
-it to run the comparison.
+The script reads every question from `data/Store_Policy/day20_evaluation.json`
+and prints the generated answer, reference answer, and supporting passages.
 
-The evaluation compares Day 19 vector retrieval with Day 20 on the same
-questions, using RAGAS faithfulness and answer relevance. Results are saved
-under `reports/day20_evaluation/`. The questions in
-`data/Store_Policy/day20_evaluation.json` refer to the supplied example policy; update them
-if the index uses a different policy. The comparison has not yet been run,
-so there are no measured scores or selected best configuration. Gemini calls
-and model downloads require internet access; API calls may incur charges.
+For evaluation, run `notebooks/RetailMind_Day_20_Advanced_RAG.ipynb` from
+the project root or notebooks folder. It compares vector-only retrieval
+with hybrid retrieval using the same local answer model and the questions
+in `data/Store_Policy/day20_evaluation.json`. RAGAS uses Gemini to score
+faithfulness and answer relevance. It saves fresh results to
+`reports/day20_evaluation/notebook_scores.csv`; the uploaded score report
+is kept separately as `reports/day20_evaluation/uploaded_scores.csv`.
+Model downloads and Gemini calls require internet access.
 
 ### Day 21 - Order and product tools (portal D35)
 

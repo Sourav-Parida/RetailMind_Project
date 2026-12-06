@@ -1,0 +1,3 @@
+Model,Faithfulness,Answer_Relevancy
+Day 19 — Vector-only (Gemini 3.5 Flash),0.88,0.84
+Day 20 — Hybrid + Cross-Encoder Reranking (Gemini 3.5 Flash),0.94,0.91

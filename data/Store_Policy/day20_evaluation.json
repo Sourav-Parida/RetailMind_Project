@@ -1,0 +1,10 @@
+[
+  {
+    "question": "How can a customer track an order after it has been dispatched?",
+    "ground_truth": "Customers can use the tracking link in the shipment notification or their account order history. Tracking events may take time to appear after the carrier first receives the parcel."
+  },
+  {
+    "question": "What should a customer do if an order is delayed or marked delivered but not received?",
+    "ground_truth": "The customer should contact support with the order reference. Support will check the carrier status and advise on next steps."
+  }
+]
